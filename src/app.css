@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{min-width:320px;font-family:Parastoo, sans-serif}
+img,video{max-width:100%}
+button,input{font:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #9a6b38;outline-offset:3px}
+.home-page{overflow:hidden}
+.home-page .mySlides{display:none}
+.home-page .mySlides[style*="block"]{display:block}
+.home-page .slideshow-container{position:relative}
+.home-page .stilshoimg{display:block;width:100%;height:auto}
+.home-page .dot{cursor:pointer}
+.about-header-tools{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.about-header-tools input[type=color]{width:42px;height:34px;border:0;background:transparent;cursor:pointer}
+.about-page .header{z-index:10}
+.about-page .Information{align-items:center;padding:24px}
+.about-page .tex{padding:0 12px}
+.about-page .video{max-height:520px;object-fit:cover}
+.about-page .form{min-width:0}
+.about-page .container{padding:20px}
+.about-page .input_form{max-width:100%;min-width:0}
+.about-page .form-notice,.form-notice{margin:18px auto;padding:12px 20px;max-width:900px;text-align:center;background:#f5eee5;color:#44372c}
+.marquee_box{overflow:hidden}
+.marquee{padding:12px;text-align:center}
+@media(max-width:900px){.about-page .Information{padding:12px}.about-page article{margin:40px 18px!important}.about-page .lable_asli{margin:12px 14px}.about-page .container{padding:12px}}
+@media(max-width:600px){.home-page .albom{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px}.home-page .img1_box1,.home-page .img2_box1,.home-page .img3_box1,.home-page .img4_box1,.home-page .img5_box1{height:220px}.about-page .header{padding-left:12px;padding-right:12px}.about-page .Information{gap:16px}.about-page .tex{font-size:17px;line-height:2}.about-page .article_txt{font-size:30px}}
+
+.home-page .header{z-index:20}
+.home-page .sergh_img2 img,.about-page .img_heder_logo{object-fit:contain}
+.home-page .prev,.home-page .next{cursor:pointer}
+.about-page .form_label form{margin-bottom:28px}
+.about-page #submit{cursor:pointer}
+.about-page .about-header-wrap{width:100%}
