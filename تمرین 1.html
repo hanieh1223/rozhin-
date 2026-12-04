@@ -1,0 +1,28 @@
+<!doctype html>
+<html >
+ <body bgcolor="#11ffff">
+<h1><p align="center">تمرینی یرای دسترسی به عناصر جاول اسکرییپ</p></h1>
+
+<center>
+<script type="text/javascript">
+	function pricl(){
+	
+	var a=document.getElementById("txt1").value;	
+		var b=document.getElementById("txt2").value;
+		if(a ==""||b =="")
+		Window.alert("داده را وارد کنید");
+		else
+			document.getElementById("txt3").value=a*b;
+	}
+function hom1(){
+	var a= document.getElementById("txt3").value;
+	location.replace("http://www.google.com");
+}
+	</script>
+واحد پول <input type="text" id="txt1"><br/><br/>
+تعداد <input type="text" id="txt2"><br/><br/>
+  قیمت کل  <input type="text" id="txt3"><br/><br/>
+<input type="button" id="bt" value="مبلغ قابل پرداخت " onClick="pricel()"> <br/><br/>
+
+<input type="button" id="btt" value="go to....." onClick="homl()">
+</body>
