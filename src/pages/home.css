@@ -696,3 +696,29 @@ justify-content: space-between;
      align-items: center;
 
  }
+
+/* React migration: isolate the new semantic components from legacy global rules. */
+.home-page nav.category-grid{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    align-items:stretch;
+    justify-content:stretch;
+    width:min(var(--content-width),calc(100% - 40px));
+    margin:36px auto;
+    gap:18px;
+}
+.home-page .product-card,
+.home-page .service-card,
+.home-page .article-card{
+    margin:0;
+}
+@media(max-width:900px){
+    .home-page nav.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:600px){
+    .home-page nav.category-grid{
+        width:min(100% - 28px,var(--content-width));
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:12px;
+    }
+}
