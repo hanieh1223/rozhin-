@@ -1,10 +1,40 @@
 import React, { useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import { useCart } from '../context/CartContext.jsx';
 
-export function HomeHeader(){
- return <><header className="header"><nav><div><ul><li><a href="#" className="meno">روژین</a></li><li><a href="#" className="meno">فروشگاه</a><ul><li><a href="#">انگشتر</a></li><li><a href="#">گردنبند</a></li><li><a href="#">گوشواره</a></li></ul></li><li><a href="#" className="meno">وبلاگ</a></li><li><a href="/about" className="meno">درباره ما</a></li><li><a href="#" className="meno">تماس با ما</a></li><li><a href="#" className="meno">ورود </a></li></ul></div><div><a href="#" className="meno"><svg xmlns="http://www.w3.org/2000/svg" className="nav_logo" width="25" height="25" fill="#444" viewBox="0 0 256 256"><path d="M222.14,58.87A8,8,0,0,0,216,56H54.68L49.79,29.14A16,16,0,0,0,34.05,16H16a8,8,0,0,0,0,16h18L59.56,172.29a24,24,0,0,0,5.33,11.27,28,28,0,1,0,44.4,8.44h45.42A27.75,27.75,0,0,0,152,204a28,28,0,1,0,28-28H83.17a8,8,0,0,1-7.87-6.57L72.13,152h116a24,24,0,0,0,23.61-19.71l12.16-66.86A8,8,0,0,0,222.14,58.87ZM96,204a12,12,0,1,1-12-12A12,12,0,0,1,96,204Zm96,0a12,12,0,1,1-12-12A12,12,0,0,1,192,204Zm4-74.57A8,8,0,0,1,188.1,136H69.22L57.59,72H206.41Z"></path></svg></a></div></nav><div className="serch_img"><div className="serch_box"><input className="sergh_text" type="search" placeholder="to search..." /><a href="#" className="sergh_btn"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="#444" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path></svg></a></div><a href="#" className="meno sergh_img2"><img className="img_heder_logo" src="/img/logo.png" alt="logo" /></a></div></header></>;
+function HeaderContent({ about = false }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const { count } = useCart();
+  const links = [
+    { to: '/', label: 'خانه' },
+    { to: '/shop', label: 'فروشگاه' },
+    { to: '/about', label: 'درباره روژین' },
+    { to: '/contact', label: 'تماس با ما' },
+  ];
+  const submitSearch = (event) => {
+    event.preventDefault();
+    window.location.href = query.trim() ? '/shop?q=' + encodeURIComponent(query.trim()) : '/shop';
+  };
+  return (
+    <header className={`site-header header ${about ? 'site-header--about' : ''}`}>
+      <button className="menu-toggle" type="button" aria-label="باز کردن منو" aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>☰</button>
+      <nav className={menuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="ناوبری اصلی">
+        {links.map(link => <NavLink key={link.to} to={link.to} end={link.to === '/'} onClick={() => setMenuOpen(false)}>{link.label}</NavLink>)}
+      </nav>
+      <Link to="/" className="site-brand" aria-label="صفحه اصلی جواهرات روژین">
+        <img src="/img/logo.png" alt="جواهرات روژین" />
+      </Link>
+      <div className="site-actions">
+        <button type="button" className="icon-action" aria-label="جستجو" onClick={() => setSearchOpen(v => !v)}>⌕</button>
+        <Link to="/cart" className="cart-action" aria-label={`سبد خرید، ${count} کالا`}>سبد خرید <span>{count}</span></Link>
+      </div>
+      {searchOpen && <form className="header-search" onSubmit={submitSearch}><input autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder="نام محصول یا دسته‌بندی..." aria-label="جستجوی محصولات" /><button type="submit">جستجو</button></form>}
+    </header>
+  );
 }
 
-export function AboutHeader(){
- const [pageColor,setPageColor]=useState('#ffffff');
- return <div className="about-header-wrap" style={{backgroundColor:pageColor}}><header className="header"><nav><div><ul><li><a className="meno" href="/">روژین</a></li><li><a className="meno" href="/">فروشگاه</a><ul><li><a href="/">انگشتر</a></li><li><a href="/">گردنبند</a></li><li><a href="/">گوشواره</a></li></ul></li><li><a className="meno" href="/">وبلاگ</a></li><li><a className="meno" href="/about">درباره ما</a></li><li><a className="meno" href="#contact">تماس با ما</a></li><li><a className="meno" href="#register">ورود</a></li></ul></div><div><a className="meno" href="/" aria-label="سبد خرید"><svg className="nav_logo" width="25" height="25" fill="#444" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path d="M222.14,58.87A8,8,0,0,0,216,56H54.68L49.79,29.14A16,16,0,0,0,34.05,16H16a8,8,0,0,0,0,16h18L59.56,172.29a24,24,0,0,0,5.33,11.27,28,28,0,1,0,44.4,8.44h45.42A27.75,27.75,0,0,0,152,204a28,28,0,1,0,28-28H83.17a8,8,0,0,1-7.87-6.57L72.13,152h116a24,24,0,0,0,23.61-19.71l12.16-66.86A8,8,0,0,0,222.14,58.87ZM96,204a12,12,0,1,1-12-12A12,12,0,0,1,96,204Zm96,0a12,12,0,1,1-12-12A12,12,0,0,1,192,204Zm4-74.57A8,8,0,0,1,188.1,136H69.22L57.59,72H206.41Z"/></svg></a></div></nav><div className="about-header-tools"><input aria-label="تغییر رنگ پس‌زمینه" type="color" value={pageColor} onChange={e=>setPageColor(e.target.value)} /><a className="meno" href="/"><img className="img_heder_logo" src="/img/logo.png" alt="لوگوی جواهرات روژین" /></a></div></header></div>;
-}
+export function HomeHeader() { return <HeaderContent />; }
+export function AboutHeader() { return <HeaderContent about />; }
+export default HeaderContent;
