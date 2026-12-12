@@ -4,7 +4,7 @@ import SiteFooter from '../components/SiteFooter.jsx';
 import './about.css';
 const initialForm={name:'',family:'',nationalId:'',mobile:'',email:'',password:''};
 export default function AboutPage(){
- const [formData,setFormData]=useState(initialForm),[showInfo,setShowInfo]=useState(false),[notice,setNotice]=useState(''),[pageColor,setPageColor]=useState('#ffffff');
+ const [formData,setFormData]=useState(initialForm),[showInfo,setShowInfo]=useState(false),[notice,setNotice]=useState(''),[pageColor,setPageColor]=useState('#0000ff');
  const update=field=>event=>{setFormData(v=>({...v,[field]:event.target.value}));setShowInfo(false);};
  const submit=event=>{event.preventDefault();setNotice('فرم از نظر ورودی‌ها معتبر است؛ برای ثبت واقعی اطلاعات، اتصال به بک‌اند و پایگاه داده لازم است.');};
  return <div className="about-page" dir="rtl" style={{backgroundColor:pageColor}}><AboutHeader/>
@@ -16,7 +16,7 @@ export default function AboutPage(){
  <div className="lable_asli"><label htmlFor="flname">نام</label><input id="flname" name="user" className="input_form" placeholder="نام را وارد کنید" value={formData.name} onChange={update('name')} required/></div>
  <div className="lable_asli"><label htmlFor="family">نام خانوادگی</label><input id="family" name="User_Family" className="input_form" placeholder="نام خانوادگی را وارد کنید" value={formData.family} onChange={update('family')} required/></div>
  <div className="lable_asli"><label htmlFor="code">کد ملی</label><input id="code" name="National_number" className="input_form" placeholder="کد ملی را وارد کنید" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} value={formData.nationalId} onChange={update('nationalId')} required/></div>
- <div className="lable_asli"><label htmlFor="mobile">شماره موبایل</label><input id="mobile" name="mobile" className="input_form" placeholder="شماره موبایل را وارد کنید" inputMode="tel" pattern="09[0-9]{9}" maxLength={11} value={formData.mobile} onChange={update('mobile')} required/></div>
+ <div className="lable_asli"><label htmlFor="mobile">شماره موبایل</label><input id="mobile" name="mobile" className="input_form" placeholder="شماره موبایل را وارد کنید" inputMode="tel" pattern="[0-9]{11}" maxLength={11} value={formData.mobile} onChange={update('mobile')} required/></div>
  <div className="lable_asli"><label htmlFor="email">ایمیل</label><input id="email" name="email" type="email" className="input_form" placeholder="me@example.com" value={formData.email} onChange={update('email')} required/></div>
  <div className="lable_asli"><label htmlFor="pwd">رمز عبور</label><input id="pwd" name="password" type="password" className="input_form" placeholder="حداقل ۸ کاراکتر" minLength={8} value={formData.password} onChange={update('password')} required/></div>
  <div className="btn_box"><button type="submit" className="btn">ارسال</button><button type="button" className="btn" onClick={()=>setShowInfo(true)}>اطلاعات</button></div></form>
