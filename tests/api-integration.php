@@ -181,8 +181,21 @@ try {
     }
     expect(is_array($testOrder) && count($testOrder['items'] ?? []) === 1, 'Admin order API did not include order line items.');
 
-    $deactivate = $db->prepare("UPDATE users SET is_active = 0 WHERE phone = '09120000000' AND role = 'customer'");
-    $deactivate->execute();
+    [$status, $customers] = api('/admin/customers.php', 'GET', null, null, $adminCookies);
+    expect($status === 200, 'Admin customers API failed.');
+    $testCustomer = null;
+    foreach ($customers['data'] ?? [] as $row) {
+        if (($row['phone'] ?? '') === '09120000000') {
+            $testCustomer = $row;
+            break;
+        }
+    }
+    expect(is_array($testCustomer), 'Registered customer was not returned by admin customer list.');
+    [$status, $deactivation] = api('/admin/customers.php', 'POST', [
+        'id' => (int) $testCustomer['id'],
+        'is_active' => 0,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 200 && !empty($deactivation['success']), 'Admin customer deactivation API failed.');
     [$status, $session] = api('/customer/session.php', 'GET', null, null, $customerCookies);
     expect($status === 200 && empty($session['authenticated']), 'Deactivated customer session was not invalidated.');
 
