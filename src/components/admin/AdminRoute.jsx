@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import Button from './ui/Button.jsx';
-import { getAdminSession } from '../services/adminService.js';
+import Button from '../ui/Button.jsx';
+import { getAdminSession } from '../../services/adminService.js';
 
 export default function AdminRoute() {
   const location = useLocation();
