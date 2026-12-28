@@ -2,9 +2,13 @@ name: React build
 
 on:
   push:
-    branches: [main, react-clean-architecture]
+    branches: [main]
   pull_request:
     branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
