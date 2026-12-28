@@ -6,3 +6,10 @@ export const loginCustomer=(data,csrf)=>request('login.php',{method:'POST',csrfT
 export const logoutCustomer=csrf=>request('logout.php',{method:'POST',csrfToken:csrf});
 export const createCustomerOrder=(data,csrf)=>request('orders.php',{method:'POST',csrfToken:csrf,body:data});
 export const getCustomerOrders=()=>request('orders.php');
+
+export const getCustomerPayment = orderId => request(`payment.php?order_id=${encodeURIComponent(orderId)}`);
+export const simulateCustomerPayment = (data, csrf) => request('payment.php', {
+  method: 'POST',
+  csrfToken: csrf,
+  body: data,
+});
