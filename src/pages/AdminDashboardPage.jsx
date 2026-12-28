@@ -81,8 +81,8 @@ export default function AdminDashboardPage() {
         </section>
         <section className="admin-overview-grid" aria-label="وضعیت بخش‌ها">
           <article><span>اتصال پایگاه داده</span><strong>متصل</strong><small>بررسی‌شده از طریق API</small></article>
-          <article><span>مدیریت محصولات</span><strong>در حال آماده‌سازی</strong><small>مرحله بعدی توسعه</small></article>
-          <article><span>سفارش‌ها و پرداخت‌ها</span><strong>فعال نشده</strong><small>پس از تکمیل محصولات</small></article>
+          <article><span>مدیریت محصولات</span><strong>فعال</strong><small>ثبت، ویرایش، بایگانی و تصاویر</small></article>
+          <article><span>مدیریت سفارش‌ها</span><strong>نمایش و تغییر وضعیت</strong><small>تغییر وضعیت پرداخت‌شده نیازمند پرداخت موفق ثبت‌شده است</small></article>
         </section>
       </section>
     </main>
