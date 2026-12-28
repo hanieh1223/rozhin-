@@ -1,4 +1,4 @@
-import React,{useMemo,useState} from 'react';
+import React,{useEffect,useMemo,useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
 import {allProducts,categories} from '../data/storeData.js';
 import {useCart} from '../context/CartContext.jsx';
@@ -15,6 +15,7 @@ export default function ShopPage(){
  const [query,setQuery]=useState(params.get('q')||'');
  const [category,setCategory]=useState(params.get('category')||'همه');
  const [sort,setSort]=useState('featured');
+ useEffect(()=>{setQuery(params.get('q')||'');setCategory(params.get('category')||'همه')},[params]);
  const [favorites,setFavorites]=useState(()=>new Set());
  const {count,addToCart}=useCart();
  usePageMeta('فروشگاه طلا و جواهر روژین','مشاهده و جست‌وجو در محصولات فروشگاه جواهرات روژین.');
