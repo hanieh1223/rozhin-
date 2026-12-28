@@ -11,7 +11,7 @@ import './cart.css';
 export default function CartPage(){
  const {items,count,removeFromCart,setQuantity}=useCart();
  const total=items.reduce((sum,item)=>sum+parsePrice(item.product.price)*item.quantity,0);
- usePageMeta('سبد خرید | جواهرات روژین','مرور محصولات انتخاب‌شده در سبد خرید فروشگاه روژین.');
+ usePageMeta('سبد خرید | جواهرات روژین','مرور محصولات انتخاب‌شده در سبد خرید فروشگاه روژین.', { robots: 'noindex,nofollow' });
  return <div className="store-page" dir="rtl">
   <HomeHeader cartCount={count}/>
   <main id="main-content" className="cart-page page-container">
