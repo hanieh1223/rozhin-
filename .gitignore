@@ -8,3 +8,6 @@ dist/
 Thumbs.db
 
 backend/.env
+
+backend/public/uploads/products/*
+!backend/public/uploads/products/.htaccess
