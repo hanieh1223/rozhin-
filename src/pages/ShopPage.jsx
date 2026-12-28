@@ -1,8 +1,8 @@
-import React,{useEffect,useMemo,useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
-import {categories} from '../data/storeData.js';
 import {useCart} from '../context/CartContext.jsx';
 import useProducts from '../hooks/useProducts.js';
+import useCategories from '../hooks/useCategories.js';
 import Notice from '../components/ui/Notice.jsx';
 import ProductSection from '../components/product/ProductSection.jsx';
 import Input from '../components/ui/Input.jsx';
@@ -12,37 +12,38 @@ import SiteFooter from '../components/SiteFooter.jsx';
 import {HomeHeader} from '../components/SiteHeader.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
 import './shop.css';
-
 export default function ShopPage(){
  const [params,setParams]=useSearchParams();
  const [query,setQuery]=useState(params.get('q')||'');
- const [category,setCategory]=useState(params.get('category')||'همه');
+ const [category,setCategory]=useState(params.get('category')||'');
  const [sort,setSort]=useState('featured');
- useEffect(()=>{setQuery(params.get('q')||'');setCategory(params.get('category')||'همه')},[params]);
- const {products,isLoading,error}=useProducts({query,sort:sort==='price-asc'?'price_asc':sort==='price-desc'?'price_desc':'newest'});
+ const {categories,isLoading:categoriesLoading,error:categoriesError}=useCategories();
+ useEffect(()=>{setQuery(params.get('q')||'');setCategory(params.get('category')||'')},[params]);
+ const apiSort=sort==='price-asc'?'price_asc':sort==='price-desc'?'price_desc':'featured';
+ const {products,isLoading,error}=useProducts({query,sort:apiSort,category});
  const [favorites,setFavorites]=useState(()=>new Set());
  const {count,addToCart}=useCart();
  usePageMeta('فروشگاه طلا و جواهر روژین','مشاهده و جست‌وجو در محصولات فروشگاه جواهرات روژین.');
- const filtered=useMemo(()=>products.filter(p=>category==='همه'||p.category===category),[products,category]);
  const toggleFavorite=id=>setFavorites(current=>{const next=new Set(current);next.has(id)?next.delete(id):next.add(id);return next});
  const updateQuery=value=>{setQuery(value);const next=new URLSearchParams(params);value?next.set('q',value):next.delete('q');setParams(next,{replace:true})};
- const chooseCategory=value=>{setCategory(value);const next=new URLSearchParams(params);value==='همه'?next.delete('category'):next.set('category',value);setParams(next,{replace:true})};
+ const chooseCategory=value=>{setCategory(value);const next=new URLSearchParams(params);value?next.set('category',value):next.delete('category');setParams(next,{replace:true})};
+ const activeCategory=categories.find(item=>item.slug===category);
  return <div className="store-page" dir="rtl">
-  <a className="skip-link" href="#shop-main">رفتن به محتوای اصلی</a>
-  <HomeHeader cartCount={count}/>
+  <a className="skip-link" href="#shop-main">رفتن به محتوای اصلی</a><HomeHeader cartCount={count}/>
   <main id="shop-main" className="shop-page page-container">
    <nav className="breadcrumbs" aria-label="مسیر صفحه"><Link to="/">صفحه اصلی</Link><span aria-hidden="true">/</span><span>فروشگاه</span></nav>
-   <header className="shop-page__header"><div><p className="eyebrow">مجموعه روژین</p><h1>فروشگاه طلا و جواهر</h1><p>محصول موردنظرتان را از میان مجموعه موجود پیدا کنید.</p></div><span className="shop-page__count">{filtered.length} محصول</span></header>
+   <header className="shop-page__header"><div><p className="eyebrow">مجموعه روژین</p><h1>فروشگاه طلا و جواهر</h1><p>محصول موردنظرتان را از میان مجموعه موجود پیدا کنید.</p></div><span className="shop-page__count">{products.length} محصول</span></header>
    <section className="shop-toolbar" aria-label="فیلتر محصولات">
     <div className="shop-toolbar__search"><label htmlFor="shop-search">جست‌وجوی محصول</label><Input id="shop-search" type="search" value={query} onChange={e=>updateQuery(e.target.value)} placeholder="نام، دسته یا کد محصول"/></div>
     <div className="shop-toolbar__sort"><label htmlFor="shop-sort">مرتب‌سازی</label><Select id="shop-sort" value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">پیش‌فرض</option><option value="price-asc">ارزان‌ترین</option><option value="price-desc">گران‌ترین</option></Select></div>
    </section>
    <div className="shop-categories" aria-label="دسته‌بندی محصولات">
-    {['همه',...categories.map(item=>item.title)].map(item=><Button key={item} variant={category===item?'primary':'secondary'} type="button" aria-pressed={category===item} onClick={()=>chooseCategory(item)}>{item}</Button>)}
+    <Button variant={!category?'primary':'secondary'} type="button" aria-pressed={!category} onClick={()=>chooseCategory('')}>همه</Button>
+    {categories.map(item=><Button key={item.id} variant={category===item.slug?'primary':'secondary'} type="button" aria-pressed={category===item.slug} onClick={()=>chooseCategory(item.slug)}>{item.name}</Button>)}
    </div>
+   {categoriesError&&<Notice variant="error" title="دریافت دسته‌بندی‌ها ناموفق بود">{categoriesError}</Notice>}
    {error&&<Notice variant="error" title="بارگذاری محصولات ناموفق بود">{error} آدرس API را بررسی کنید یا با مدیر سایت تماس بگیرید.</Notice>}
-   {isLoading?<Notice title="در حال دریافت محصولات">کمی صبر کنید…</Notice>:filtered.length?<ProductSection id="shop-products" title="محصولات" description="برای مشاهده اطلاعات هر محصول وارد صفحه آن شوید." products={filtered} favorites={favorites} onFavorite={toggleFavorite} onAdd={addToCart}/>:!error?<div className="shop-empty"><h2>محصولی پیدا نشد</h2><p>عبارت جست‌وجو یا دسته‌بندی انتخاب‌شده را تغییر دهید.</p><Button variant="secondary" onClick={()=>{setQuery('');setCategory('همه');setParams({})}}>پاک کردن فیلترها</Button></div>:null}
-  </main>
-  <SiteFooter/>
+   {(isLoading||categoriesLoading)?<Notice title="در حال دریافت اطلاعات">کمی صبر کنید…</Notice>:products.length?<ProductSection id="shop-products" title={activeCategory?.name||'محصولات'} description="برای مشاهده اطلاعات هر محصول وارد صفحه آن شوید." products={products} favorites={favorites} onFavorite={toggleFavorite} onAdd={addToCart}/>:!error?<div className="shop-empty"><h2>محصولی پیدا نشد</h2><p>عبارت جست‌وجو یا دسته‌بندی انتخاب‌شده را تغییر دهید.</p><Button variant="secondary" onClick={()=>{setQuery('');setCategory('');setParams({})}}>پاک کردن فیلترها</Button></div>:null}
+  </main><SiteFooter/>
  </div>;
 }
