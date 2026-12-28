@@ -47,7 +47,7 @@ export default function PaymentPage() {
     try {
       const session = await getCustomerSession();
       if (!session.authenticated) {
-        navigate('/account', { replace: true });
+        navigate('/account', { replace: true, state: { from: `/payment/${orderId}` } });
         return;
       }
       setCsrf(session.csrf_token || '');
