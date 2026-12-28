@@ -24,7 +24,8 @@ This document separates implemented application behavior from configuration and 
 - Storefront favorites persist in the current browser's local storage; they are not yet synchronized to customer accounts.
 - The about page links to the real customer account flow instead of displaying a non-functional registration form or collecting unnecessary personal fields.
 - Active catalog products must have a positive sale price; zero-priced drafts remain possible.
-- Product creation and image upload are handled as separate recoverable steps so an image failure does not create duplicate products on retry.
+- Product creation and image upload are handled as separate recoverable steps so an image failure does not create duplicate products on retry; the admin form previews selected and existing images.
+- Uploaded product files are served from a dedicated directory with directory listing and CGI/script execution disabled by Apache rules; CI verifies the upload-directory protections.
 - Large product images are resized to a 1600px maximum edge and converted to WebP in the browser when supported; the server still validates MIME, dimensions, and file size.
 - Category deactivation is blocked while active products or active child categories remain; parent-cycle validation is enforced by the API.
 - The administrator can review the latest 200 inventory movements, including initial stock, adjustments, order reservations, and releases.
