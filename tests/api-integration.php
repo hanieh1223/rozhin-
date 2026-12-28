@@ -456,6 +456,66 @@ try {
     $calculatedPrice = $db->prepare('SELECT price_irr FROM products WHERE id = :id');
     $calculatedPrice->execute(['id' => $managedProductId]);
     expect((int) $calculatedPrice->fetchColumn() === 100986000, 'Educational gold pricing formula did not persist the expected rounded price.');
+
+    [$status, $commerceSettings] = api('/admin/commerce-settings.php', 'GET', null, null, $adminCookies);
+    expect(
+        $status === 200 &&
+        (int) ($commerceSettings['data']['gold_rate_18k_irr_per_gram'] ?? 0) === 75000000,
+        'Admin could not read the initial educational pricing settings.'
+    );
+    [$status] = api('/admin/commerce-settings.php', 'POST', [
+        'gold_rate_18k_irr_per_gram' => 80000000,
+        'default_profit_percent' => 7,
+        'default_tax_percent' => 10,
+        'price_rounding_irr' => 1000,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 200, 'Admin could not save educational pricing settings.');
+    $calculatedPrice->execute(['id' => $managedProductId]);
+    expect((int) $calculatedPrice->fetchColumn() === 107818000, 'Saving a new gold rate did not recalculate and persist formula-based product prices.');
+    [$status, $updatedGoldRate] = api('/gold-price.php', 'GET', null, null, $customerCookies);
+    expect($status === 200 && (int) ($updatedGoldRate['data']['price_irr'] ?? 0) === 80000000, 'Public demo gold-rate endpoint did not reflect the saved administrator rate.');
+    [$status] = api('/admin/commerce-settings.php', 'POST', [
+        'gold_rate_18k_irr_per_gram' => 80000000,
+        'default_profit_percent' => 7,
+        'default_tax_percent' => 101,
+        'price_rounding_irr' => 1000,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 422, 'Admin pricing settings accepted an invalid tax percentage.');
+
+    [$status, $createdShippingMethod] = api('/admin/shipping-methods.php', 'POST', [
+        'code' => 'ci-test-shipping',
+        'name' => 'ارسال آزمایشی تست',
+        'description' => 'روش ارسال فقط برای آزمون CI',
+        'fee_irr' => 800000,
+        'free_shipping_threshold_irr' => null,
+        'min_delivery_days' => 1,
+        'max_delivery_days' => 2,
+        'sort_order' => 99,
+        'is_active' => true,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 201 && !empty($createdShippingMethod['id']), 'Admin could not create a shipping method.');
+    $shippingMethodId = (int) $createdShippingMethod['id'];
+    [$status, $updatedShippingMethod] = api('/admin/shipping-methods.php', 'POST', [
+        'id' => $shippingMethodId,
+        'code' => 'ci-test-shipping',
+        'name' => 'ارسال آزمایشی ویرایش‌شده',
+        'description' => 'هزینه به‌روزشده در آزمون CI',
+        'fee_irr' => 900000,
+        'free_shipping_threshold_irr' => null,
+        'min_delivery_days' => 1,
+        'max_delivery_days' => 3,
+        'sort_order' => 99,
+        'is_active' => true,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 200 && (int) ($updatedShippingMethod['id'] ?? 0) === $shippingMethodId, 'Admin could not update a shipping method.');
+    [$status] = api('/admin/shipping-methods.php', 'POST', [
+        'action' => 'archive',
+        'id' => $shippingMethodId,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    $shippingStatus = $db->prepare('SELECT fee_irr, is_active FROM shipping_methods WHERE id = :id');
+    $shippingStatus->execute(['id' => $shippingMethodId]);
+    $savedShippingMethod = $shippingStatus->fetch();
+    expect($status === 200 && (int) $savedShippingMethod['fee_irr'] === 900000 && (int) $savedShippingMethod['is_active'] === 0, 'Shipping method changes were not persisted in MySQL.');
     $managedProduct['id'] = $managedProductId;
     $managedProduct['stock_quantity'] = 6;
     [$status, $updatedProduct] = api('/admin/products.php', 'POST', $managedProduct, $adminLogin['csrf_token'] ?? null, $adminCookies);
