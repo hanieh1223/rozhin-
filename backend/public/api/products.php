@@ -20,12 +20,20 @@ try {
         $parameters['category_slug'] = $category;
     }
     $sort = (string) ($_GET['sort'] ?? 'newest');
-    $orderBy = match ($sort) {
-        'price_asc' => 'p.price_irr ASC, p.id DESC',
-        'price_desc' => 'p.price_irr DESC, p.id DESC',
-        'featured' => 'p.is_featured DESC, p.created_at DESC, p.id DESC',
-        default => 'p.created_at DESC, p.id DESC',
-    };
+    switch ($sort) {
+        case 'price_asc':
+            $orderBy = 'p.price_irr ASC, p.id DESC';
+            break;
+        case 'price_desc':
+            $orderBy = 'p.price_irr DESC, p.id DESC';
+            break;
+        case 'featured':
+            $orderBy = 'p.is_featured DESC, p.created_at DESC, p.id DESC';
+            break;
+        default:
+            $orderBy = 'p.created_at DESC, p.id DESC';
+            break;
+    }
     $sql = 'SELECT p.id, p.sku, p.slug, p.name, p.description, p.price_irr,
                    p.weight_gram, p.karat, p.labor_fee_irr, p.image_path,
                    COALESCE((SELECT pi.image_url FROM product_images pi WHERE pi.product_id = p.id
