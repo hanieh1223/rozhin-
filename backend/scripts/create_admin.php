@@ -19,7 +19,7 @@ function askHidden(string $label): string
     fwrite(STDOUT, $label);
 
     if (PHP_OS_FAMILY === 'Windows' && function_exists('shell_exec')) {
-        $command = 'powershell.exe -NoProfile -Command "$secure = Read-Host -Prompt ''Password'' -AsSecureString; $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure); try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer) }"';
+        $command = 'powershell.exe -NoProfile -Command "$secure = Read-Host -Prompt Password -AsSecureString; $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure); try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer) }"';
         $value = @shell_exec($command);
         if (is_string($value) && trim($value) !== '') {
             return rtrim($value, "\r\n");
