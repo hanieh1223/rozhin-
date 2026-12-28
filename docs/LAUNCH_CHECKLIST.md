@@ -12,6 +12,7 @@ This document separates implemented application behavior from configuration and 
 - Stock reservation movements, a 30-minute unpaid-order window, automatic cancellation/release, and a CLI expiry script.
 - A maximum of three simultaneous unpaid orders per customer.
 - Storefront favorites persist in the current browser's local storage; they are not yet synchronized to customer accounts.
+- The about page links to the real customer account flow instead of displaying a non-functional registration form or collecting unnecessary personal fields.
 - Active catalog products must have a positive sale price; zero-priced drafts remain possible.
 - Product creation and image upload are handled as separate recoverable steps so an image failure does not create duplicate products on retry.
 - Large product images are resized to a 1600px maximum edge and converted to WebP in the browser when supported; the server still validates MIME, dimensions, and file size.
