@@ -30,6 +30,7 @@ This document separates implemented application behavior from configuration and 
 ## Before the first real order
 
 - Use PHP 8.3+ and MySQL 8.0+ or MariaDB 10.6+ with PDO MySQL, cURL, and fileinfo enabled.
+- On Apache, enable `mod_rewrite` and allow `.htaccess`; verify direct refresh on React routes after deploying the Vite `dist` output.
 - Apply database migrations in the order documented in `backend/README.md`; do not rerun one-time migrations.
 - Create the first administrator through the CLI script in a private terminal.
 - Configure Windows Task Scheduler or cron to run `php backend/scripts/expire_unpaid_orders.php` every 5–10 minutes.
