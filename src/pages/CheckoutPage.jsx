@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
 import { createCustomerOrder, getCustomerSession } from '../services/customerService.js';
+import { getShippingMethods } from '../services/shippingService.js';
 import { formatPrice, parsePrice } from '../utils/price.js';
 import Button from '../components/ui/Button.jsx';
 import Input from '../components/ui/Input.jsx';
@@ -24,6 +25,8 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const { items, count, clearCart } = useCart();
   const [csrf, setCsrf] = useState('');
+  const [shippingMethods, setShippingMethods] = useState([]);
+  const [shippingMethodId, setShippingMethodId] = useState('');
   const [form, setForm] = useState(EMPTY_ADDRESS);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -37,12 +40,14 @@ export default function CheckoutPage() {
     setSessionReady(false);
     setError('');
     try {
-      const session = await getCustomerSession();
+      const [session, methods] = await Promise.all([getCustomerSession(), getShippingMethods()]);
       if (!session.authenticated) {
         navigate('/account', { state: { from: '/checkout' } });
         return;
       }
       setCsrf(session.csrf_token || '');
+      setShippingMethods(methods);
+      setShippingMethodId((current) => current || String(methods[0]?.id || ''));
       setForm((current) => ({
         ...current,
         receiver_name: session.customer?.name || '',
@@ -64,6 +69,14 @@ export default function CheckoutPage() {
     0,
   );
 
+  const selectedShipping = shippingMethods.find((method) => String(method.id) === shippingMethodId);
+  const estimatedShipping = selectedShipping
+    ? selectedShipping.free_shipping_threshold_irr !== null &&
+      estimatedTotal >= Number(selectedShipping.free_shipping_threshold_irr)
+      ? 0
+      : Number(selectedShipping.fee_irr) || 0
+    : 0;
+
   function updateField(event) {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
@@ -78,16 +91,14 @@ export default function CheckoutPage() {
     try {
       const result = await createCustomerOrder({
         ...form,
+        shipping_method_id: Number(shippingMethodId),
         items: items.map((item) => ({
           product_id: Number(item.product.databaseId || item.product.id),
           quantity: item.quantity,
         })),
       }, csrf);
 
-      clearCart();
-      navigate('/account/orders', {
-        state: { createdOrder: result.order },
-      });
+      navigate(`/payment/${result.order.id}`);
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -147,6 +158,23 @@ export default function CheckoutPage() {
                   required
                 />
               </label>
+              <label className="checkout-wide">
+                روش ارسال
+                <select
+                  name="shipping_method_id"
+                  value={shippingMethodId}
+                  onChange={(event) => setShippingMethodId(event.target.value)}
+                  required
+                  disabled={!shippingMethods.length}
+                >
+                  {shippingMethods.map((method) => (
+                    <option key={method.id} value={method.id}>
+                      {method.name} — {new Intl.NumberFormat('fa-IR').format(Number(method.fee_irr) / 10)} تومان
+                    </option>
+                  ))}
+                </select>
+                <small>هزینه نهایی و شرایط ارسال در سرور دوباره بررسی می‌شود.</small>
+              </label>
               <label>
                 استان
                 <Input
@@ -202,7 +230,7 @@ export default function CheckoutPage() {
                   بررسی دوباره اتصال حساب
                 </Button>
               )}
-              <Button type="submit" disabled={busy || !sessionReady || !csrf}>
+              <Button type="submit" disabled={busy || !sessionReady || !csrf || !shippingMethodId || !shippingMethods.length}>
                 {busy
                   ? 'در حال ثبت سفارش...'
                   : !sessionReady
@@ -223,13 +251,16 @@ export default function CheckoutPage() {
               ))}
               <hr/>
               <div>
-                <strong>جمع تقریبی</strong>
-                <strong>{formatPrice(estimatedTotal)} تومان</strong>
+                <span>هزینه ارسال</span>
+                <strong>{formatPrice(Math.round(estimatedShipping / 10))} تومان</strong>
+              </div>
+              <div>
+                <strong>جمع تقریبی با ارسال</strong>
+                <strong>{formatPrice(estimatedTotal + Math.round(estimatedShipping / 10))} تومان</strong>
               </div>
               <p>
                 این مبلغ بر اساس اطلاعات فعلی سبد در مرورگر است. مبلغ نهایی هنگام ثبت سفارش
-                از دیتابیس سرور محاسبه می‌شود. درگاه پرداخت هنوز متصل نیست؛ این مرحله فقط
-                سفارش را ثبت می‌کند و پرداختی انجام نمی‌شود.
+                از دیتابیس سرور محاسبه می‌شود. پس از ثبت سفارش وارد درگاه آزمایشی می‌شوید. هیچ وجه واقعی جابه‌جا نمی‌شود.
               </p>
             </aside>
           </div>
