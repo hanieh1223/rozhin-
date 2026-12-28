@@ -90,9 +90,10 @@ CREATE TABLE IF NOT EXISTS orders (
  shipping_cost_irr BIGINT UNSIGNED NOT NULL DEFAULT 0, discount_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
  tax_irr BIGINT UNSIGNED NOT NULL DEFAULT 0, total_amount_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
  status ENUM('pending','awaiting_payment','paid','processing','shipped','completed','cancelled','refunded') NOT NULL DEFAULT 'pending',
+ reservation_expires_at DATETIME NULL,
  notes TEXT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
- PRIMARY KEY(id), UNIQUE KEY uq_orders_number(order_number), KEY idx_orders_user_date(user_id,created_at), KEY idx_orders_status(status),
+ PRIMARY KEY(id), UNIQUE KEY uq_orders_number(order_number), KEY idx_orders_user_date(user_id,created_at), KEY idx_orders_status(status), KEY idx_orders_expiry_status(status,reservation_expires_at),
  CONSTRAINT fk_orders_user FOREIGN KEY(user_id) REFERENCES users(id) ON UPDATE CASCADE ON DELETE RESTRICT,
  CONSTRAINT fk_orders_address FOREIGN KEY(address_id) REFERENCES addresses(id) ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
