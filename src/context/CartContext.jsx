@@ -7,7 +7,7 @@ export function CartProvider({children}){
  const addToCart=product=>setItems(current=>{
   const existing=current.find(item=>item.product.id===product.id);
   return existing
-   ?current.map(item=>item.product.id===product.id?{...item,quantity:item.quantity+1}:item)
+   ?current.map(item=>item.product.id===product.id?{...item,quantity:Math.min(99,item.quantity+1)}:item)
    :[...current,{product,quantity:1}];
  });
  const removeFromCart=id=>setItems(current=>current.filter(item=>item.product.id!==id));
