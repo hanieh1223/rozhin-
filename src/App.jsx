@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
+import AdminRoute from './components/admin/AdminRoute.jsx';
 import { CartProvider } from './context/CartContext.jsx';
 
 import HomePage from './pages/HomePage.jsx';
@@ -38,13 +39,15 @@ function AppRoutes() {
       <Route path="/payment/:orderId" element={<PaymentPage/>}/>
 
       <Route path="/admin/login" element={<AdminLoginPage/>}/>
-      <Route path="/admin" element={<AdminDashboardPage/>}/>
-      <Route path="/admin/products" element={<AdminProductsPage/>}/>
-      <Route path="/admin/categories" element={<AdminCategoriesPage/>}/>
-      <Route path="/admin/orders" element={<AdminOrdersPage/>}/>
-      <Route path="/admin/customers" element={<AdminCustomersPage/>}/>
-      <Route path="/admin/inventory" element={<AdminInventoryPage/>}/>
-      <Route path="/admin/commerce-settings" element={<AdminCommerceSettingsPage/>}/>
+      <Route element={<AdminRoute/>}>
+        <Route path="/admin" element={<AdminDashboardPage/>}/>
+        <Route path="/admin/products" element={<AdminProductsPage/>}/>
+        <Route path="/admin/categories" element={<AdminCategoriesPage/>}/>
+        <Route path="/admin/orders" element={<AdminOrdersPage/>}/>
+        <Route path="/admin/customers" element={<AdminCustomersPage/>}/>
+        <Route path="/admin/inventory" element={<AdminInventoryPage/>}/>
+        <Route path="/admin/commerce-settings" element={<AdminCommerceSettingsPage/>}/>
+      </Route>
 
       <Route path="/loading" element={<LoadingPage/>}/>
 
