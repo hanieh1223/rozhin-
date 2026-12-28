@@ -8,6 +8,7 @@ import Checkbox from '../components/ui/Checkbox.jsx';
 import { getAdminSession } from '../services/adminService.js';
 import { archiveAdminProduct, getAdminProducts, saveAdminProduct, uploadAdminProductImage } from '../services/adminProductService.js';
 import { getCategories } from '../services/categoryService.js';
+import { getProductImageUrl } from '../services/productService.js';
 import './admin-products.css';
 import usePageMeta from '../hooks/usePageMeta.js';
 
@@ -23,6 +24,8 @@ export default function AdminProductsPage() {
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState(EMPTY_FORM);
   const [imageFile, setImageFile] = useState(null);
+  const [editingImagePath, setEditingImagePath] = useState('');
+  const [selectedImagePreview, setSelectedImagePreview] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
@@ -64,6 +67,15 @@ export default function AdminProductsPage() {
   }, []);
 
   const filtered = useMemo(() => products.filter((item) => `${item.name} ${item.sku}`.toLocaleLowerCase('fa').includes(query.toLocaleLowerCase('fa'))), [products, query]);
+  useEffect(() => {
+    if (!imageFile) {
+      setSelectedImagePreview('');
+      return undefined;
+    }
+    const previewUrl = URL.createObjectURL(imageFile);
+    setSelectedImagePreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [imageFile]);
   const setField = (event) => {
     const { name, value, type, checked } = event.target;
     setForm((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }));
@@ -72,11 +84,13 @@ export default function AdminProductsPage() {
       setForm((current) => ({ ...current, name: value, slug }));
     }
   };
-  const resetForm = () => { setForm(EMPTY_FORM); setEditingId(null); setImageFile(null); };
+  const resetForm = () => { setForm(EMPTY_FORM); setEditingId(null); setImageFile(null); setEditingImagePath(''); setSelectedImagePreview(''); };
 
   function startEdit(product) {
     setEditingId(Number(product.id));
     setImageFile(null);
+    setSelectedImagePreview('');
+    setEditingImagePath(product.image_path || '');
     setForm({
       name:product.name || '', sku:product.sku || '', slug:product.slug || '',
       category_id:String(product.category_id || ''), description:product.description || '',
@@ -157,6 +171,15 @@ export default function AdminProductsPage() {
           <label>وضعیت انتشار<Select name="status" value={form.status} onChange={setField}><option value="draft">پیش‌نویس</option><option value="active">فعال</option><option value="archived">بایگانی</option></Select></label>
           <label className="admin-product-form__wide">توضیحات<Textarea name="description" rows="3" value={form.description} onChange={setField}/></label>
           <label>تصویر محصول (JPG، PNG یا WebP؛ حداکثر ۵ مگابایت)<Input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event)=>setImageFile(event.target.files?.[0] || null)} /></label>
+          {(selectedImagePreview || editingImagePath) && (
+            <div className="admin-product-image-preview" aria-live="polite">
+              <span>{selectedImagePreview ? 'پیش‌نمایش تصویر انتخاب‌شده' : 'تصویر فعلی محصول'}</span>
+              <img
+                src={selectedImagePreview || getProductImageUrl(editingImagePath)}
+                alt={form.name ? `تصویر ${form.name}` : 'پیش‌نمایش تصویر محصول'}
+              />
+            </div>
+          )}
           <label className="admin-product-form__check"><Checkbox name="is_featured" checked={form.is_featured} onChange={setField}/> نمایش در محصولات ویژه</label>
           <div className="admin-product-form__actions"><Button type="submit" disabled={saving || !csrfToken}>{saving ? 'در حال ذخیره...' : editingId ? 'ذخیره تغییرات' : 'ثبت محصول'}</Button>{editingId && <Button variant="secondary" onClick={resetForm}>انصراف از ویرایش</Button>}</div>
         </form>
