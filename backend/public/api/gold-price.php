@@ -3,6 +3,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../src/bootstrap.php';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') { header('Allow: GET, OPTIONS'); respond(['error'=>'Method not allowed.'],405); }
 $key=trim(setting('TALASANJ_API_KEY'));
+$cacheTtl = $key !== '' ? 300 : 3600;
+$cacheFile = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'rozhin-gold-price-' . substr(hash('sha256', setting('ROZHIN_DB_NAME') . '|' . setting('ROZHIN_PUBLIC_URL')), 0, 20) . '.json';
+if (is_file($cacheFile) && (time() - (int)filemtime($cacheFile)) < $cacheTtl) {
+    $cached = json_decode((string)@file_get_contents($cacheFile), true);
+    if (is_array($cached) && isset($cached['data']['price_irr'], $cached['data']['updated_at'])) {
+        respond($cached);
+    }
+}
 $url='https://talasanj.info/api/v1/prices?unit=toman';
 $headers=['Accept: application/json','X-Client-Name: Rozhin Jewelry Store','X-Client-Url: '.(trim(setting('ROZHIN_PUBLIC_URL')) ?: 'http://localhost')];
 if($key!=='')$headers[]='Authorization: Bearer '.$key;
@@ -16,4 +24,13 @@ $price=$data['prices']['gram18']['price']??null;$updated=$data['updated_at']??nu
 if(!is_numeric($price)||(float)$price<=0||!is_string($updated)||strtotime($updated)===false){respond(['error'=>'پاسخ منبع نرخ طلا معتبر نیست.'],502);}
 $age=time()-strtotime($updated);
 if($age>1800||$age< -300)respond(['error'=>'زمان آخرین نرخ دریافتی معتبر نیست؛ قیمت برای فروش استفاده نمی‌شود.'],503);
-respond(['data'=>['symbol'=>'gram18','price_toman'=>(int)$price,'price_irr'=>(int)$price*10,'updated_at'=>$updated,'market_open'=>$data['market_open']??null,'source_name'=>'طلاسنج','source_url'=>'https://talasanj.info','source_label'=>'قیمت‌ها از طلاسنج','change_pct'=>$data['prices']['gram18']['change_pct']??null]]);
+$response = ['data'=>['symbol'=>'gram18','price_toman'=>(int)$price,'price_irr'=>(int)$price*10,'updated_at'=>$updated,'market_open'=>$data['market_open']??null,'source_name'=>'طلاسنج','source_url'=>'https://talasanj.info','source_label'=>'قیمت‌ها از طلاسنج','change_pct'=>$data['prices']['gram18']['change_pct']??null]];
+$encoded = json_encode($response, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+if ($encoded !== false) {
+    $temporaryFile = $cacheFile . '.' . bin2hex(random_bytes(4)) . '.tmp';
+    if (@file_put_contents($temporaryFile, $encoded, LOCK_EX) !== false) {
+        @rename($temporaryFile, $cacheFile);
+        if (is_file($temporaryFile)) @unlink($temporaryFile);
+    }
+}
+respond($response);
