@@ -1,8 +1,9 @@
-import {allProducts} from '../data/storeData.js';
+import {allProducts,featuredProducts} from '../data/storeData.js';
 import {formatPrice} from '../utils/price.js';
 
 const API_BASE_URL=(import.meta.env.VITE_API_BASE_URL||'').trim().replace(/\/$/,'');
-const DEMO_PRODUCTS=allProducts.map(product=>({...product,sku:product.id,available:true,weightGram:null,karat:null,laborFeeRial:null,description:''}));
+const FEATURED_IDS=new Set(featuredProducts.map(product=>product.id));
+const DEMO_PRODUCTS=allProducts.map(product=>({...product,sku:product.id,available:true,isFeatured:FEATURED_IDS.has(product.id),weightGram:null,karat:null,laborFeeRial:null,description:''}));
 
 function toToman(rialValue){
  const rial=Number(rialValue);
@@ -29,7 +30,8 @@ function normalizeProduct(raw){
   weightGram:raw.weight_gram===null?null:Number(raw.weight_gram),
   karat:raw.karat===null?null:Number(raw.karat),
   laborFeeRial:raw.labor_fee_irr===null?null:Number(raw.labor_fee_irr),
-  available:Boolean(Number(raw.is_available))
+  available:Boolean(Number(raw.is_available)),
+  isFeatured:Boolean(Number(raw.is_featured))
  };
 }
 
