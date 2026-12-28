@@ -4,9 +4,10 @@ import Button from '../components/ui/Button.jsx';import Select from '../componen
 import {getAdminSession} from '../services/adminService.js';
 import {getAdminOrders,updateAdminOrderStatus} from '../services/adminOrderService.js';
 import './admin-products.css';
+import usePageMeta from '../hooks/usePageMeta.js';
 const LABELS={pending:'ثبت‌شده',awaiting_payment:'در انتظار پرداخت',paid:'پرداخت‌شده',processing:'در حال آماده‌سازی',shipped:'ارسال‌شده',completed:'تکمیل‌شده',cancelled:'لغوشده',refunded:'مستردشده'};
 const NEXT={pending:['cancelled'],awaiting_payment:['cancelled'],paid:['processing'],processing:['shipped'],shipped:['completed'],completed:[],cancelled:[],refunded:[]};
-export default function AdminOrdersPage(){const [rows,setRows]=useState([]),[csrf,setCsrf]=useState(''),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(null),[filter,setFilter]=useState('all');
+export default function AdminOrdersPage(){usePageMeta('مدیریت سفارش‌ها | روژین','مشاهده و مدیریت سفارش‌های فروشگاه روژین.',{robots:'noindex,nofollow'});const [rows,setRows]=useState([]),[csrf,setCsrf]=useState(''),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(null),[filter,setFilter]=useState('all');
  async function load(){const [session,orders]=await Promise.all([getAdminSession(),getAdminOrders()]);if(!session.authenticated)throw new Error('نشست مدیر معتبر نیست؛ دوباره وارد شوید.');setCsrf(session.csrf_token||'');setRows(orders);}
  async function retryLoad(){setLoading(true);setError('');try{await load()}catch(e){setError(e.message)}finally{setLoading(false)}}
  useEffect(()=>{let active=true;Promise.all([getAdminSession(),getAdminOrders()]).then(([session,orders])=>{if(!active)return;if(!session.authenticated)throw new Error('نشست مدیر معتبر نیست؛ دوباره وارد شوید.');setCsrf(session.csrf_token||'');setRows(orders)}).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[]);
