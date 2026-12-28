@@ -140,13 +140,13 @@ export default function AdminProductsPage() {
       {error && <div className="admin-form__error" role="alert"><span>{error}</span><Button variant="secondary" onClick={retryLoad} disabled={loading}>تلاش دوباره</Button></div>}
       {notice && <p className="admin-products__notice" role="status">{notice}</p>}
       <section className="admin-products__panel">
-        <h2>{editingId ? 'ویرایش محصول' : 'افزودن محصول جدید'}</h2>
+        <h2>{editingId ? 'ویرایش محصول' : 'افزودن محصول جدید'}</h2><p>اگر وزن و عیار را وارد کنید، قیمت نهایی در سرور با نرخ و فرمول تنظیم‌شده محاسبه و در دیتابیس ذخیره می‌شود؛ در غیر این صورت قیمت دستی استفاده می‌شود.</p>
         <form className="admin-product-form" onSubmit={handleSubmit}>
           <label>نام محصول<Input name="name" value={form.name} onChange={setField} required maxLength="220"/></label>
           <label>کد محصول / SKU<Input name="sku" value={form.sku} onChange={setField} required maxLength="100"/></label>
           <label>نشانی انگلیسی (Slug)<Input name="slug" value={form.slug} onChange={setField} pattern="[a-z0-9]+(-[a-z0-9]+)*" required/></label>
           <label>دسته‌بندی<Select name="category_id" value={form.category_id} onChange={setField} required><option value="">انتخاب کنید</option>{categories.map((item)=><option key={item.id} value={item.id}>{item.name}</option>)}</Select></label>
-          <label>قیمت نهایی (ریال)<Input name="price_irr" type="number" min="0" step="1" value={form.price_irr} onChange={setField} required/></label>
+          <label>قیمت دستی (ریال؛ فقط اگر وزن یا عیار وارد نمی‌کنید)<Input name="price_irr" type="number" min="0" step="1" value={form.price_irr} onChange={setField}/></label>
           <label>موجودی<Input name="stock_quantity" type="number" min="0" step="1" value={form.stock_quantity} onChange={setField} required/></label>
           <label>وزن (گرم)<Input name="weight_gram" type="number" min="0" step="0.001" value={form.weight_gram} onChange={setField}/></label>
           <label>عیار<Input name="karat" type="number" min="0" step="0.01" value={form.karat} onChange={setField}/></label>
