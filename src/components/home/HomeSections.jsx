@@ -1,6 +1,5 @@
 import React,{useEffect,useState} from 'react';
 import {slides,categories,services,articles} from '../../data/storeData.js';
-import {Link} from 'react-router-dom';
 import SectionHeading from '../SectionHeading.jsx';
 import Button from '../ui/Button.jsx';
 import IconButton from '../ui/IconButton.jsx';
