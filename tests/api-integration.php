@@ -213,6 +213,36 @@ try {
     ], $adminLogin['csrf_token'] ?? null, $adminCookies);
     expect($status === 200, 'Admin parent category archive failed after child deactivation.');
 
+    $managedProduct = [
+        'name' => 'محصول مدیریتی آزمون',
+        'sku' => 'CI-ADMIN-' . $suffix,
+        'slug' => 'ci-admin-' . $suffix,
+        'category_id' => $categoryId,
+        'description' => 'محصول آزمایشی برای بررسی پنل مدیریت',
+        'price_irr' => 2100000,
+        'stock_quantity' => 4,
+        'weight_gram' => 1.25,
+        'karat' => 18,
+        'labor_fee_irr' => 100000,
+        'status' => 'active',
+        'is_featured' => false,
+    ];
+    [$status, $createdProduct] = api('/admin/products.php', 'POST', $managedProduct, $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 201 && !empty($createdProduct['id']), 'Admin product creation API failed.');
+    $managedProductId = (int) $createdProduct['id'];
+    $managedProduct['id'] = $managedProductId;
+    $managedProduct['stock_quantity'] = 6;
+    [$status, $updatedProduct] = api('/admin/products.php', 'POST', $managedProduct, $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 200 && !empty($updatedProduct['success']), 'Admin product update API failed.');
+    $stockAudit = $db->prepare("SELECT COUNT(*) FROM inventory_movements WHERE product_id=:id AND movement_type IN ('in','adjustment')");
+    $stockAudit->execute(['id' => $managedProductId]);
+    expect((int) $stockAudit->fetchColumn() === 2, 'Product creation and stock adjustment were not audited.');
+    [$status, $archivedProduct] = api('/admin/products.php', 'POST', [
+        'action' => 'delete',
+        'id' => $managedProductId,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 200 && !empty($archivedProduct['success']), 'Admin product archive API failed.');
+
     [$status, $overview] = api('/admin/overview.php', 'GET', null, null, $adminCookies);
     expect($status === 200 && ($overview['data']['total_orders'] ?? 0) >= 1, 'Admin overview API failed.');
     [$status, $adminOrders] = api('/admin/orders.php', 'GET', null, null, $adminCookies);
