@@ -36,9 +36,10 @@ This document describes the shared UI primitives currently used by the React sto
 - Account and checkout: shared Button, Input, and Textarea primitives.
 - Admin product/category/order/customer screens: shared Button, Input, Select, Textarea, and Checkbox primitives.
 - Shop page: shared product card/section, button, input, and select components.
+- Checkout: shared `Select` control is used for delivery-method selection.
 - Product detail and cart pages: shared buttons, product data, and site shell.
 - Error state: shared button component.
 
 ## Important implementation boundary
 
-The cart is persisted in browser localStorage but is not synchronized to a customer account or database. Favorites are currently local page state and are not persisted. Product and category data use PHP APIs when `VITE_API_BASE_URL` is configured, with a local demo catalog fallback when it is empty. Customer registration, login, order creation, and order history use PHP APIs when configured. Checkout creates an unpaid order and reserves stock; it does not collect payment. Shared UI components do not imply that an external payment gateway or shipping provider is connected.
+The cart is persisted in browser localStorage but is not synchronized to a customer account or database. Favorites are shared between the home and shop pages and persist in the current browser's localStorage. Product and category data use PHP APIs when `VITE_API_BASE_URL` is configured, with a local demo catalog fallback when it is empty. Customer registration, login, order creation, and order history use PHP APIs when configured. Checkout creates an unpaid order and reserves stock; it does not collect payment. Shared UI components do not imply that an external payment gateway or shipping provider is connected.
