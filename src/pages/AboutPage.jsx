@@ -3,6 +3,8 @@ import {Link} from 'react-router-dom';
 import {AboutHeader} from '../components/SiteHeader.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import Button from '../components/ui/Button.jsx';
+import Input from '../components/ui/Input.jsx';
+import FormField from '../components/ui/FormField.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
 import './about.css';
 
@@ -55,12 +57,12 @@ export default function AboutPage(){
    <section id="register" className="about-register page-container" aria-labelledby="register-title">
     <div className="about-register__intro"><span className="about-eyebrow">همراه روژین باشید</span><h2 id="register-title">ایجاد حساب کاربری</h2><p>این فرم در حال حاضر صرفاً نمایشی است. ثبت‌نام و ذخیره اطلاعات پس از راه‌اندازی بک‌اند امن فعال خواهد شد.</p></div>
     <form className="about-register__form" onSubmit={submit}>
-     <div><label htmlFor="flname">نام</label><input id="flname" name="name" autoComplete="given-name" placeholder="نام" value={formData.name} onChange={update('name')} required/></div>
-     <div><label htmlFor="family">نام خانوادگی</label><input id="family" name="family" autoComplete="family-name" placeholder="نام خانوادگی" value={formData.family} onChange={update('family')} required/></div>
-     <div><label htmlFor="code">کد ملی</label><input id="code" name="nationalId" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} placeholder="۱۰ رقم" value={formData.nationalId} onChange={update('nationalId')} required/></div>
-     <div><label htmlFor="mobile">شماره موبایل</label><input id="mobile" name="mobile" autoComplete="tel" inputMode="tel" pattern="09[0-9]{9}" maxLength={11} placeholder="09xxxxxxxxx" value={formData.mobile} onChange={update('mobile')} required/></div>
-     <div><label htmlFor="email">ایمیل</label><input id="email" name="email" type="email" autoComplete="email" placeholder="name@example.com" value={formData.email} onChange={update('email')} required/></div>
-     <div><label htmlFor="pwd">رمز عبور</label><input id="pwd" name="password" type="password" autoComplete="new-password" minLength={8} placeholder="حداقل ۸ کاراکتر" value={formData.password} onChange={update('password')} required/></div>
+     <FormField id="flname" label="نام" required><Input id="flname" name="name" autoComplete="given-name" placeholder="نام" value={formData.name} onChange={update('name')} required/></FormField>
+     <FormField id="family" label="نام خانوادگی" required><Input id="family" name="family" autoComplete="family-name" placeholder="نام خانوادگی" value={formData.family} onChange={update('family')} required/></FormField>
+     <FormField id="code" label="کد ملی" required><Input id="code" name="nationalId" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} placeholder="۱۰ رقم" value={formData.nationalId} onChange={update('nationalId')} required/></FormField>
+     <FormField id="mobile" label="شماره موبایل" required><Input id="mobile" name="mobile" autoComplete="tel" inputMode="tel" pattern="09[0-9]{9}" maxLength={11} placeholder="09xxxxxxxxx" value={formData.mobile} onChange={update('mobile')} required/></FormField>
+     <FormField id="email" label="ایمیل" required><Input id="email" name="email" type="email" autoComplete="email" placeholder="name@example.com" value={formData.email} onChange={update('email')} required/></FormField>
+     <FormField id="pwd" label="رمز عبور" required><Input id="pwd" name="password" type="password" autoComplete="new-password" minLength={8} placeholder="حداقل ۸ کاراکتر" value={formData.password} onChange={update('password')} required/></FormField>
      <div className="about-register__actions"><Button type="submit">بررسی فرم</Button></div>
      {notice&&<p className="about-register__notice" role="status">{notice}</p>}
     </form>
