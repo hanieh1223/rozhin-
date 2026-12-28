@@ -96,6 +96,16 @@ try {
     if (!$categoryCheck->fetch()) respond(['error' => 'دسته‌بندی انتخاب‌شده معتبر یا فعال نیست.'], 422);
 
     if ($id) {
+        $db->beginTransaction();
+        $current = $db->prepare('SELECT stock_quantity FROM products WHERE id = :id FOR UPDATE');
+        $current->execute(['id' => $id]);
+        $existingProduct = $current->fetch();
+        if (!$existingProduct) {
+            $db->rollBack();
+            respond(['error' => 'محصول پیدا نشد.'], 404);
+        }
+        $previousStock = (int) $existingProduct['stock_quantity'];
+
         $statement = $db->prepare(
             "UPDATE products SET category_id=:category_id, sku=:sku, slug=:slug, name=:name,
              description=:description, price_irr=:price, weight_gram=:weight, karat=:karat,
@@ -110,14 +120,26 @@ try {
             'profit'=>$profit,'tax'=>$tax,'stock'=>$stock,'status'=>$status,
             'active'=>$isActive,'featured'=>$isFeatured,'id'=>$id
         ]);
-        if ($statement->rowCount() === 0) {
-            $exists = $db->prepare('SELECT id FROM products WHERE id=:id');
-            $exists->execute(['id'=>$id]);
-            if (!$exists->fetch()) respond(['error'=>'محصول پیدا نشد.'],404);
+
+        $stockDelta = $stock - $previousStock;
+        if ($stockDelta !== 0) {
+            $movement = $db->prepare(
+                "INSERT INTO inventory_movements
+                 (product_id, movement_type, quantity_change, description, reference_type, reference_id)
+                 VALUES (:product_id, 'adjustment', :quantity_change, :description, 'admin_stock_adjustment', :reference_id)"
+            );
+            $movement->execute([
+                'product_id' => $id,
+                'quantity_change' => $stockDelta,
+                'description' => 'اصلاح موجودی از پنل مدیریت',
+                'reference_id' => $admin['id'],
+            ]);
         }
+        $db->commit();
         respond(['success'=>true,'id'=>$id]);
     }
 
+    $db->beginTransaction();
     $statement = $db->prepare(
         "INSERT INTO products (category_id, sku, slug, name, description, price_irr, weight_gram,
          karat, gold_rate_irr_per_gram, labor_fee_irr, profit_percent, tax_percent,
@@ -132,12 +154,30 @@ try {
         'profit'=>$profit,'tax'=>$tax,'stock'=>$stock,'status'=>$status,
         'active'=>$isActive,'featured'=>$isFeatured
     ]);
-    respond(['success'=>true,'id'=>(int)$db->lastInsertId()],201);
+    $newProductId = (int) $db->lastInsertId();
+    if ($stock > 0) {
+        $movement = $db->prepare(
+            "INSERT INTO inventory_movements
+             (product_id, movement_type, quantity_change, description, reference_type, reference_id)
+             VALUES (:product_id, 'in', :quantity_change, :description, 'product_initial_stock', :reference_id)"
+        );
+        $movement->execute([
+            'product_id' => $newProductId,
+            'quantity_change' => $stock,
+            'description' => 'ثبت موجودی اولیه محصول',
+            'reference_id' => $admin['id'],
+        ]);
+    }
+    $db->commit();
+    respond(['success'=>true,'id'=>$newProductId],201);
+
 } catch (PDOException $error) {
+    if ($db->inTransaction()) $db->rollBack();
     if ((string)$error->getCode() === '23000') respond(['error'=>'کد محصول یا نشانی آن تکراری است.'],409);
     error_log((string)$error);
     respond(['error'=>'ذخیره محصول امکان‌پذیر نیست.'],500);
 } catch (Throwable $error) {
+    if ($db->inTransaction()) $db->rollBack();
     error_log((string)$error);
     respond(['error'=>'ذخیره محصول امکان‌پذیر نیست.'],500);
 }
