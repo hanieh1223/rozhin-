@@ -17,8 +17,8 @@ export default function ProductDetailPage(){
  const {count,addToCart}=useCart();
  usePageMeta(product?`${product.name} | جواهرات روژین`:'محصول | روژین',product?`مشاهده اطلاعات موجود درباره ${product.name} در فروشگاه جواهرات روژین.`:'اطلاعات محصول در فروشگاه روژین.');
  if(isLoading)return <div dir="rtl" className="store-page"><HomeHeader cartCount={count}/><main id="main-content" className="product-not-found page-container"><Notice title="در حال دریافت اطلاعات محصول">کمی صبر کنید…</Notice></main><SiteFooter/></div>;
- if(error)return <div dir="rtl" className="store-page"><HomeHeader cartCount={count}/><main className="product-not-found page-container"><Notice variant="error" title="دریافت اطلاعات محصول ناموفق بود">{error}</Notice><Button onClick={()=>navigate(0)} variant="secondary">تلاش دوباره</Button></main><SiteFooter/></div>;
- if(!product)return <div dir="rtl" className="store-page"><HomeHeader cartCount={count}/><main className="product-not-found page-container"><h1>محصول پیدا نشد</h1><p>ممکن است این محصول حذف شده یا نشانی آن نادرست باشد.</p><Button onClick={()=>navigate(-1)} variant="secondary">بازگشت</Button> <Link to="/shop">مشاهده فروشگاه</Link></main><SiteFooter/></div>;
+ if(error)return <div dir="rtl" className="store-page"><HomeHeader cartCount={count}/><main id="main-content" className="product-not-found page-container"><Notice variant="error" title="دریافت اطلاعات محصول ناموفق بود">{error}</Notice><Button onClick={()=>navigate(0)} variant="secondary">تلاش دوباره</Button></main><SiteFooter/></div>;
+ if(!product)return <div dir="rtl" className="store-page"><HomeHeader cartCount={count}/><main id="main-content" className="product-not-found page-container"><h1>محصول پیدا نشد</h1><p>ممکن است این محصول حذف شده یا نشانی آن نادرست باشد.</p><Button onClick={()=>navigate(-1)} variant="secondary">بازگشت</Button> <Link to="/shop">مشاهده فروشگاه</Link></main><SiteFooter/></div>;
  return <div className="store-page" dir="rtl">
   <HomeHeader cartCount={count}/>
   <main id="main-content" className="product-detail page-container">
