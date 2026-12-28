@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../../../src/admin_auth.php';
+require_once __DIR__ . '/../../../src/login_rate_limit.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     header('Allow: POST, OPTIONS');
@@ -20,7 +21,9 @@ if ($identifier === '' || $password === '' || strlen($identifier) > 190 || strle
 }
 
 try {
-    $statement = database()->prepare(
+    $db = database();
+    enforceLoginRateLimit($db, $identifier);
+    $statement = $db->prepare(
         "SELECT id, full_name, phone, password_hash
          FROM users
          WHERE role = 'admin' AND is_active = 1 AND (email = :email OR phone = :phone)
@@ -30,10 +33,12 @@ try {
     $user = $statement->fetch();
 
     if (!$user || !password_verify($password, (string) $user['password_hash'])) {
+        recordFailedLogin($db, $identifier);
         usleep(350000);
         respond(['error' => 'اطلاعات ورود صحیح نیست.'], 401);
     }
 
+    clearLoginAttempts($db, $identifier);
     session_regenerate_id(true);
     $_SESSION['admin_id'] = (int) $user['id'];
     $_SESSION['admin_name'] = (string) $user['full_name'];
