@@ -11,7 +11,7 @@ export default function ProductCard({product,favorite,onFavorite,onAdd}){
   return (
     <article className="product-card">
       <div className="product-card__media">
-        <img src={product.image} alt={product.name} loading="lazy"/>
+        <Link to={`/product/${product.id}`} aria-label={`مشاهده ${product.name}`}><img src={product.image} alt={product.name} loading="lazy"/></Link>
         <IconButton variant="secondary" type="button" className={`product-card__favorite ${favorite?'is-active':''}`} aria-label={favorite?`حذف ${product.name} از علاقه‌مندی‌ها`:`افزودن ${product.name} به علاقه‌مندی‌ها`} aria-pressed={favorite} onClick={()=>onFavorite(product.id)}>
           <Heart filled={favorite}/>
         </IconButton>
