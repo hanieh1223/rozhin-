@@ -1,0 +1,2 @@
+# Prevent directory listings in the PHP API document root.
+Options -Indexes
