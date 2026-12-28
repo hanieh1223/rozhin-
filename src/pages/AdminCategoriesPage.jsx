@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {Link} from 'react-router-dom';
-import Button from '../components/ui/Button.jsx';
+import Button from '../components/ui/Button.jsx';import Input from '../components/ui/Input.jsx';import Select from '../components/ui/Select.jsx';
 import {getAdminSession} from '../services/adminService.js';
 import {archiveAdminCategory,getAdminCategories,saveAdminCategory} from '../services/adminCategoryService.js';
 import './admin-products.css';
@@ -19,9 +19,9 @@ export default function AdminCategoriesPage(){
  return <main className="admin-products" dir="rtl"><header className="admin-products__header"><div><p className="admin-eyebrow">مدیریت فروشگاه</p><h1>دسته‌بندی‌ها</h1><p>ساختار دسته‌بندی محصولات روژین</p></div><div className="admin-products__actions"><Link to="/admin">بازگشت به داشبورد</Link></div></header>
  {error&&<p className="admin-form__error" role="alert">{error}</p>}{notice&&<p className="admin-products__notice" role="status">{notice}</p>}
  <section className="admin-products__panel"><h2>{editing?'ویرایش دسته‌بندی':'افزودن دسته‌بندی'}</h2><form className="admin-product-form" onSubmit={submit}>
- <label>نام دسته<input name="name" value={form.name} onChange={change} maxLength="160" required/></label><label>Slug انگلیسی<input name="slug" value={form.slug} onChange={change} pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength="120" required/></label>
- <label>دسته والد<select name="parent_id" value={form.parent_id} onChange={change}><option value="">بدون والد</option>{parents.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
- <label>ترتیب نمایش<input name="sort_order" type="number" min="0" step="1" value={form.sort_order} onChange={change}/></label>
+ <label>نام دسته<Input name="name" value={form.name} onChange={change} maxLength="160" required/></label><label>Slug انگلیسی<Input name="slug" value={form.slug} onChange={change} pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength="120" required/></label>
+ <label>دسته والد<Select name="parent_id" value={form.parent_id} onChange={change}><option value="">بدون والد</option>{parents.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</Select></label>
+ <label>ترتیب نمایش<Input name="sort_order" type="number" min="0" step="1" value={form.sort_order} onChange={change}/></label>
  <label className="admin-product-form__wide">توضیحات<textarea name="description" rows="3" value={form.description} onChange={change}/></label>
  <label className="admin-product-form__check"><input type="checkbox" name="is_active" checked={form.is_active} onChange={change}/> فعال باشد</label>
  <div className="admin-product-form__actions"><Button type="submit" disabled={saving}>{saving?'در حال ذخیره...':editing?'ذخیره تغییرات':'ثبت دسته‌بندی'}</Button>{editing&&<Button variant="secondary" onClick={reset}>انصراف</Button>}</div></form></section>
