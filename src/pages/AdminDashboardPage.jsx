@@ -63,7 +63,7 @@ export default function AdminDashboardPage() {
           <Link className="is-current" to="/admin">نمای کلی</Link>
           <Link to="/admin/products">محصولات</Link>
           <Link to="/admin/categories">دسته‌بندی‌ها</Link>
-          <span className="admin-sidebar__disabled" aria-disabled="true">سفارش‌ها</span>
+          <Link to="/admin/orders">سفارش‌ها</Link>
           <span className="admin-sidebar__disabled" aria-disabled="true">کاربران</span>
         </nav>
         <Link className="admin-sidebar__store" to="/shop">مشاهده فروشگاه</Link>
