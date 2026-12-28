@@ -4,7 +4,7 @@
 
 ## پیش‌نیازها
 
-- PHP 8.1+ با PDO و pdo_mysql
+- PHP 8.1+ با افزونه‌های PDO، pdo_mysql، cURL و fileinfo
 - MySQL 5.7.8+ یا MariaDB 10.2.7+ سازگار (به‌دلیل استفاده از ستون JSON)
 - WAMP برای توسعه محلی
 
