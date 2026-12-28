@@ -91,8 +91,23 @@ CREATE TABLE IF NOT EXISTS cart_items (
  CONSTRAINT fk_cart_items_cart FOREIGN KEY(cart_id) REFERENCES carts(id) ON UPDATE CASCADE ON DELETE CASCADE,
  CONSTRAINT fk_cart_items_product FOREIGN KEY(product_id) REFERENCES products(id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS store_settings (
+ setting_key VARCHAR(100) NOT NULL, setting_value VARCHAR(255) NOT NULL, description VARCHAR(500) NULL,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY(setting_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS shipping_methods (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, code VARCHAR(60) NOT NULL, name VARCHAR(160) NOT NULL,
+ description VARCHAR(500) NULL, fee_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ free_shipping_threshold_irr BIGINT UNSIGNED NULL, min_delivery_days TINYINT UNSIGNED NOT NULL DEFAULT 2,
+ max_delivery_days TINYINT UNSIGNED NOT NULL DEFAULT 5, is_active TINYINT(1) NOT NULL DEFAULT 1,
+ sort_order INT NOT NULL DEFAULT 0, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY(id), UNIQUE KEY uq_shipping_methods_code(code), KEY idx_shipping_methods_active_sort(is_active,sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE IF NOT EXISTS orders (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, user_id BIGINT UNSIGNED NOT NULL, address_id BIGINT UNSIGNED NULL,
+ shipping_method_id BIGINT UNSIGNED NULL, shipping_method_name VARCHAR(160) NULL,
  order_number VARCHAR(40) NOT NULL, receiver_name VARCHAR(180) NOT NULL, receiver_phone VARCHAR(30) NOT NULL,
  shipping_address TEXT NOT NULL, postal_code VARCHAR(20) NULL, subtotal_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
  shipping_cost_irr BIGINT UNSIGNED NOT NULL DEFAULT 0, discount_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
@@ -103,22 +118,26 @@ CREATE TABLE IF NOT EXISTS orders (
  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
  PRIMARY KEY(id), UNIQUE KEY uq_orders_number(order_number), KEY idx_orders_user_date(user_id,created_at), KEY idx_orders_status(status), KEY idx_orders_expiry_status(status,reservation_expires_at),
  CONSTRAINT fk_orders_user FOREIGN KEY(user_id) REFERENCES users(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+ CONSTRAINT fk_orders_shipping_method FOREIGN KEY(shipping_method_id) REFERENCES shipping_methods(id) ON UPDATE CASCADE ON DELETE SET NULL,
  CONSTRAINT fk_orders_address FOREIGN KEY(address_id) REFERENCES addresses(id) ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE IF NOT EXISTS order_items (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, order_id BIGINT UNSIGNED NOT NULL, product_id BIGINT UNSIGNED NULL,
  product_name VARCHAR(220) NOT NULL, sku VARCHAR(100) NULL, gold_weight_gram DECIMAL(10,3) NULL,
  gold_purity DECIMAL(5,2) NULL, quantity INT UNSIGNED NOT NULL DEFAULT 1, unit_price_irr BIGINT UNSIGNED NOT NULL,
- total_price_irr BIGINT UNSIGNED NOT NULL, PRIMARY KEY(id), KEY idx_order_items_order(order_id),
+ total_price_irr BIGINT UNSIGNED NOT NULL, metal_value_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ labor_fee_irr BIGINT UNSIGNED NOT NULL DEFAULT 0, profit_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ tax_irr BIGINT UNSIGNED NOT NULL DEFAULT 0, pricing_snapshot JSON NULL,
+ PRIMARY KEY(id), KEY idx_order_items_order(order_id),
  CONSTRAINT fk_order_items_order FOREIGN KEY(order_id) REFERENCES orders(id) ON UPDATE CASCADE ON DELETE CASCADE,
  CONSTRAINT fk_order_items_product FOREIGN KEY(product_id) REFERENCES products(id) ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE IF NOT EXISTS payments (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, order_id BIGINT UNSIGNED NOT NULL, payment_method VARCHAR(60) NOT NULL,
- gateway_name VARCHAR(80) NULL, transaction_id VARCHAR(190) NULL, amount_irr BIGINT UNSIGNED NOT NULL,
+ gateway_name VARCHAR(80) NULL, transaction_id VARCHAR(190) NULL, idempotency_key VARCHAR(100) NULL, amount_irr BIGINT UNSIGNED NOT NULL,
  status ENUM('pending','successful','failed','refunded') NOT NULL DEFAULT 'pending', gateway_response JSON NULL,
  paid_at DATETIME NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(id),
- KEY idx_payments_order(order_id), KEY idx_payments_transaction(transaction_id),
+ KEY idx_payments_order(order_id), KEY idx_payments_transaction(transaction_id), UNIQUE KEY uq_payments_idempotency_key(idempotency_key),
  CONSTRAINT fk_payments_order FOREIGN KEY(order_id) REFERENCES orders(id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE IF NOT EXISTS inventory_movements (
