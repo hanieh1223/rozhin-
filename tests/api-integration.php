@@ -196,6 +196,48 @@ try {
         'password' => 'AdminPassword123!',
     ], $adminSession['csrf_token'], $adminCookies);
     expect($status === 200 && !empty($adminLogin['authenticated']), 'Administrator login API failed.');
+    [$status, $commerceSettings] = api('/admin/commerce-settings.php', 'GET', null, null, $adminCookies);
+    expect($status === 200 && ($commerceSettings['data']['gold_rate_18k_irr_per_gram'] ?? 0) === 75000000, 'Admin demo pricing settings API failed.');
+    [$status, $savedSettings] = api('/admin/commerce-settings.php', 'POST', [
+        'gold_rate_18k_irr_per_gram' => 75000000,
+        'default_profit_percent' => 7,
+        'default_tax_percent' => 10,
+        'price_rounding_irr' => 1000,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 200 && !empty($savedSettings['success']), 'Admin demo pricing settings could not be saved.');
+    [$status, $shippingRows] = api('/admin/shipping-methods.php', 'GET', null, null, $adminCookies);
+    expect($status === 200 && count($shippingRows['data'] ?? []) >= 2, 'Admin shipping methods API failed.');
+    [$status, $newShipping] = api('/admin/shipping-methods.php', 'POST', [
+        'code' => 'ci-shipping-' . $suffix,
+        'name' => 'روش ارسال آزمون',
+        'description' => 'روش آزمایشی یکپارچه',
+        'fee_irr' => 900000,
+        'free_shipping_threshold_irr' => null,
+        'min_delivery_days' => 1,
+        'max_delivery_days' => 2,
+        'sort_order' => 99,
+        'is_active' => true,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 201 && !empty($newShipping['id']), 'Admin shipping method creation failed.');
+    [$status, $shippingUpdate] = api('/admin/shipping-methods.php', 'POST', [
+        'id' => (int) $newShipping['id'],
+        'code' => 'ci-shipping-' . $suffix,
+        'name' => 'روش ارسال آزمون ویرایش‌شده',
+        'description' => 'ویرایش روش آزمایشی',
+        'fee_irr' => 950000,
+        'free_shipping_threshold_irr' => null,
+        'min_delivery_days' => 2,
+        'max_delivery_days' => 3,
+        'sort_order' => 99,
+        'is_active' => true,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 200 && !empty($shippingUpdate['success']), 'Admin shipping method update failed.');
+    [$status, $shippingArchive] = api('/admin/shipping-methods.php', 'POST', [
+        'action' => 'archive',
+        'id' => (int) $newShipping['id'],
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 200 && !empty($shippingArchive['success']), 'Admin shipping method archive failed.');
+
     [$status, $logout] = api('/customer/logout.php', 'POST', null, $customerCsrf, $customerCookies);
     expect($status === 200 && !empty($logout['success']), 'Customer logout API failed.');
     [$status, $loggedOutSession] = api('/customer/session.php', 'GET', null, null, $customerCookies);
