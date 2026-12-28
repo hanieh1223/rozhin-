@@ -1,7 +1,25 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/../../src/pricing.php';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') { header('Allow: GET, OPTIONS'); respond(['error'=>'Method not allowed.'],405); }
+$demoSettings = getStoreSettings(database());
+if (($demoSettings['commerce_demo_mode'] ?? '1') === '1') {
+    $demoRate = (int) ($demoSettings['gold_rate_18k_irr_per_gram'] ?? 0);
+    if ($demoRate < 1) respond(['error' => 'نرخ آزمایشی طلا در تنظیمات مدیر ثبت نشده است.'], 503);
+    respond(['data' => [
+        'symbol' => 'gram18',
+        'price_toman' => (int) round($demoRate / 10),
+        'price_irr' => $demoRate,
+        'updated_at' => date(DATE_ATOM),
+        'market_open' => null,
+        'source_name' => 'نرخ آزمایشی روژین',
+        'source_url' => null,
+        'source_label' => $demoSettings['gold_rate_source_label'] ?? 'نرخ آزمایشی پروژه دانشگاهی',
+        'change_pct' => null,
+        'demo' => true,
+    ]]);
+}
 $key=trim(setting('TALASANJ_API_KEY'));
 $cacheTtl = $key !== '' ? 300 : 3600;
 $maxAgeSeconds = $key !== '' ? 1800 : 3600;
