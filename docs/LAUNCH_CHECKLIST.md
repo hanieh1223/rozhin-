@@ -6,9 +6,9 @@ This document separates implemented application behavior from configuration and 
 
 - The project uses fictional sample data and does not require real payment-provider or shipping-company credentials.
 - `educational-v1` calculates metal value from weight, 18k reference rate and karat, then adds labor, configurable profit, display tax and rounding. The default demo settings are stored in MySQL and editable from the admin panel.
-- Five fictional jewelry products, two delivery methods and initial inventory movements are seeded into MySQL; product CRUD persists through PHP APIs.
+- Five fictional jewelry products with existing project photos, two delivery methods and initial inventory movements are seeded into MySQL; product CRUD persists through PHP APIs.
 - The simulated payment page supports success, failure and cancellation outcomes. Payment attempts and idempotency keys are persisted; successful simulation updates the order server-side. No real money is moved.
-- Shipping methods, fees and estimated delivery windows are stored in MySQL and manageable by the administrator; no carrier is connected.
+- Shipping methods, fees and estimated delivery windows are stored in MySQL and manageable by the administrator; marking an eligible order shipped generates a demo tracking code and timestamp, and completion stores the delivery timestamp. No carrier is connected.
 
 ## Implemented in the development branch
 
