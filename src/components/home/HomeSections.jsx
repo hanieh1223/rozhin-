@@ -11,7 +11,7 @@ export function HeroCarousel(){
   <div>{slides.map((slide,i)=><div key={slide.src} hidden={i!==active}><img src={slide.src} alt={slide.alt} fetchPriority={i===0?'high':'auto'}/></div>)}</div>
   <IconButton variant="secondary" type="button" className="hero-carousel__arrow hero-carousel__arrow--previous" onClick={()=>move(-1)} aria-label="تصویر قبلی">›</IconButton>
   <IconButton type="button" className="hero-carousel__arrow hero-carousel__arrow--next" onClick={()=>move(1)} aria-label="تصویر بعدی">‹</IconButton>
-  <div className="hero-carousel__dots" role="group" aria-label="انتخاب تصویر">{slides.map((s,i)=><button type="button" key={s.src} className={i===active?'is-active':''} aria-label={`نمایش تصویر ${i+1}`} aria-pressed={i===active} onClick={()=>setActive(i)}/>)}</div>
+  <div className="hero-carousel__dots" role="group" aria-label="انتخاب تصویر">{slides.map((s,i)=><Button variant="ghost" type="button" key={s.src} className={`hero-carousel__dot ${i===active?'is-active':''}`} aria-label={`نمایش تصویر ${i+1}`} aria-pressed={i===active} onClick={()=>setActive(i)}/>)}</div>
   <Button type="button" variant="secondary" className="hero-carousel__pause" onClick={()=>setPaused(v=>!v)} aria-pressed={paused}>{paused?'ادامه نمایش':'توقف نمایش'}</Button>
  </section>;
 }
