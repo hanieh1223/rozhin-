@@ -308,6 +308,20 @@ try {
         'idempotency_key' => $failureKey,
     ], $customerCsrf, $customerCookies);
     expect($status === 200 && !empty($replayedPayment['replayed']) && ($replayedPayment['payment']['status'] ?? '') === 'failed', 'Payment idempotency did not return the original result.');
+    $cancelKey = 'test-payment-cancel-key-0003';
+    [$status, $cancelledPayment] = api('/customer/payment.php', 'POST', [
+        'order_id' => $paymentOrderId,
+        'scenario' => 'cancel',
+        'idempotency_key' => $cancelKey,
+    ], $customerCsrf, $customerCookies);
+    expect($status === 201 && ($cancelledPayment['payment']['status'] ?? '') === 'failed', 'Simulated payment cancellation scenario failed.');
+    [$status, $cancelView] = api('/customer/payment.php?order_id=' . $paymentOrderId, 'GET', null, null, $customerCookies);
+    expect(
+        $status === 200 &&
+        is_array($cancelView['data']['last_payment']['gateway_response'] ?? null) &&
+        ($cancelView['data']['last_payment']['gateway_response']['scenario'] ?? '') === 'cancel',
+        'Payment summary did not expose the decoded cancellation result.'
+    );
     $successKey = 'test-payment-success-key-0002';
     [$status, $successfulPayment] = api('/customer/payment.php', 'POST', [
         'order_id' => $paymentOrderId,
