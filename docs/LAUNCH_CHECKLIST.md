@@ -2,6 +2,14 @@
 
 This document separates implemented application behavior from configuration and business decisions that must be supplied before real sales.
 
+## University-demo scope (implemented or under automated verification)
+
+- The project uses fictional sample data and does not require real payment-provider or shipping-company credentials.
+- `educational-v1` calculates metal value from weight, 18k reference rate and karat, then adds labor, configurable profit, display tax and rounding. The default demo settings are stored in MySQL and editable from the admin panel.
+- Five fictional jewelry products, two delivery methods and initial inventory movements are seeded into MySQL; product CRUD persists through PHP APIs.
+- The simulated payment page supports success, failure and cancellation outcomes. Payment attempts and idempotency keys are persisted; successful simulation updates the order server-side. No real money is moved.
+- Shipping methods, fees and estimated delivery windows are stored in MySQL and manageable by the administrator; no carrier is connected.
+
 ## Implemented in the development branch
 
 - React storefront routes for home, shop, product detail, cart, checkout, customer account, and order history.
@@ -20,16 +28,24 @@ This document separates implemented application behavior from configuration and 
 - The administrator can review the latest 200 inventory movements, including initial stock, adjustments, order reservations, and releases.
 - Administrator data screens provide a retry action when initial data loading fails; table actions meet the 44px minimum touch-target height.
 - Administrator/customer session checks, CSRF protection, login rate limiting, upload validation, and baseline API security headers.
-- Gold-price proxy with server-side caching and source attribution.
-- CI checks for PHP syntax, fresh database setup, legacy database migration, API integration (including authentication/CSRF, catalog input bounds, active product price rules, inventory audit and category hierarchy), unit tests, and React production build.
+- Gold-rate endpoint with clearly labeled database-backed demo rate by default and an optional Talasanj server proxy.
+- CI checks for PHP syntax, fresh database setup, legacy database migration, repeatable demo seeds, API integration (including authentication/CSRF, pricing persistence, simulated payment idempotency/ownership, shipping CRUD, catalog input bounds, inventory audit and category hierarchy), unit tests, and React production build.
 
-## Owner decisions and credentials still required
+## Owner decisions and credentials still required only for real commerce
 
-- **Payment provider:** choose the Iranian gateway and supply its merchant credentials, callback/return URL, and production HTTPS domain. No payment is collected by the current checkout.
-- **Gold price formula:** confirm the exact calculation policy for weight, purity, daily rate, labor fee, seller profit, tax, rounding, and any fixed fees. The current product price is stored manually; no unapproved formula is applied.
-- **Shipping rules:** confirm shipping fees, serviceable areas, delivery methods, and what happens on returns/cancellations.
+- **Payment provider:** choose the Iranian gateway and supply merchant credentials, callback/return URL and production HTTPS domain. The university demo uses a simulated gateway and never collects money.
+- **Gold price formula:** approve the commercial formula and statutory tax policy before real sales. `educational-v1` is deliberately a configurable academic example, not a claim about current legal tax rules.
+- **Shipping rules:** confirm real fees, serviceable areas, carrier, delivery methods and return/cancellation policy. The demo uses database-backed fictional delivery methods.
 - **Gold-price API:** add the Talasanj API key to the server-side `backend/.env` for production use; never put it in Vite variables or source control.
 - **Production environment:** set the real `ROZHIN_PUBLIC_URL`, `ROZHIN_ALLOWED_ORIGIN`, database credentials, HTTPS, and backup policy.
+
+## Before a university demonstration
+
+- Run the fresh-schema or upgrade instructions in `backend/README.md`, including both demo seed files.
+- Create an administrator with the CLI script and configure the local API origin.
+- Verify product creation/edit/archive, price settings, shipping-method management, customer registration, checkout and all three simulated payment outcomes.
+- Confirm that products, settings, orders, inventory movements and payment attempts persist in MySQL.
+- Clearly label the rate, products, taxes, shipping and payment as simulated in the presentation.
 
 ## Before the first real order
 
@@ -44,4 +60,4 @@ This document separates implemented application behavior from configuration and 
 
 ## Current release boundary
 
-The development branch is suitable for the next local integration test after configuration. It is not yet a production payment-enabled store. Keep the pull request in draft and do not merge to `main` until the owner decisions above are resolved and the WAMP test passes.
+The development branch is being prepared as a university demo with database-backed sample products, educational pricing, simulated shipping and simulated payment. It is not a production payment-enabled store. Keep the pull request in draft and do not merge to `main` until the automated checks, WAMP integration test and UI review pass.
