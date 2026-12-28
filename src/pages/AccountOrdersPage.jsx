@@ -144,6 +144,11 @@ export default function AccountOrdersPage() {
                     پایان مهلت رزرو: <bdi>{order.reservation_expires_at}</bdi>
                   </small>
                 )}
+                {order.status === 'awaiting_payment' && (
+                  <Link className="account-order__payment" to={`/payment/${order.id}`}>
+                    ادامه پرداخت آزمایشی
+                  </Link>
+                )}
               </div>
             </article>
           ))
