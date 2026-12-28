@@ -36,7 +36,7 @@ export default function ShopPage(){
  const activeCategory=categories.find(item=>item.slug===category);
  return <div className="store-page" dir="rtl">
   <HomeHeader cartCount={count}/>
-  <main id="shop-main" className="shop-page page-container">
+  <main id="main-content" className="shop-page page-container">
    <nav className="breadcrumbs" aria-label="مسیر صفحه"><Link to="/">صفحه اصلی</Link><span aria-hidden="true">/</span><span>فروشگاه</span></nav>
    <GoldPriceTicker/><header className="shop-page__header"><div><p className="eyebrow">مجموعه روژین</p><h1>فروشگاه طلا و جواهر</h1><p>محصول موردنظرتان را از میان مجموعه موجود پیدا کنید.</p></div><span className="shop-page__count">{products.length} محصول</span></header>
    <section className="shop-toolbar" aria-label="فیلتر محصولات">
