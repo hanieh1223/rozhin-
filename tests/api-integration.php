@@ -208,6 +208,16 @@ try {
         'name' => 'دسته والد آزمون',
         'slug' => 'ci-parent-' . $suffix,
         'description' => '',
+        'parent_id' => (int) $childCategory['id'],
+        'sort_order' => 90,
+        'is_active' => true,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 422, 'Admin category API allowed a parent-child cycle.');
+    [$status] = api('/admin/categories.php', 'POST', [
+        'id' => $parentCategoryId,
+        'name' => 'دسته والد آزمون',
+        'slug' => 'ci-parent-' . $suffix,
+        'description' => '',
         'parent_id' => null,
         'sort_order' => 90,
         'is_active' => false,
