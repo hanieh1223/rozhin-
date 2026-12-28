@@ -12,7 +12,7 @@ import SiteFooter from '../components/SiteFooter.jsx';
 import {HomeHeader} from '../components/SiteHeader.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
 import GoldPriceTicker from '../components/store/GoldPriceTicker.jsx';
-import './gold-price-ticker.css';
+import '../components/store/gold-price-ticker.css';
 import './shop.css';
 export default function ShopPage(){
  const [params,setParams]=useSearchParams();
