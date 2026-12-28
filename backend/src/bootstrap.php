@@ -4,7 +4,20 @@ declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
-$allowedOrigin = trim((string) getenv('ROZHIN_ALLOWED_ORIGIN'));
+$localEnvironmentFile = __DIR__ . '/../.env';
+$localEnvironment = is_file($localEnvironmentFile) ? parse_ini_file($localEnvironmentFile, false, INI_SCANNER_RAW) : [];
+
+function setting(string $key): string
+{
+    global $localEnvironment;
+    $environmentValue = getenv($key);
+    if ($environmentValue !== false && $environmentValue !== '') {
+        return (string) $environmentValue;
+    }
+    return (string) ($localEnvironment[$key] ?? '');
+}
+
+$allowedOrigin = trim(setting('ROZHIN_ALLOWED_ORIGIN'));
 $requestOrigin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
 if ($allowedOrigin !== '' && hash_equals($allowedOrigin, $requestOrigin)) {
     header('Access-Control-Allow-Origin: ' . $allowedOrigin);
@@ -32,10 +45,10 @@ function database(): PDO
         return $connection;
     }
 
-    $host = trim((string) getenv('ROZHIN_DB_HOST'));
-    $name = trim((string) getenv('ROZHIN_DB_NAME'));
-    $user = (string) getenv('ROZHIN_DB_USER');
-    $password = (string) getenv('ROZHIN_DB_PASSWORD');
+    $host = trim(setting('ROZHIN_DB_HOST'));
+    $name = trim(setting('ROZHIN_DB_NAME'));
+    $user = setting('ROZHIN_DB_USER');
+    $password = setting('ROZHIN_DB_PASSWORD');
 
     if ($host === '' || $name === '' || $user === '') {
         throw new RuntimeException('Database environment is not configured.');
