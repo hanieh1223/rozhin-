@@ -49,7 +49,11 @@ if ($action === 'delete') {
     }
 }
 
-$id = isset($payload['id']) ? filter_var($payload['id'], FILTER_VALIDATE_INT) : null;
+$id = null;
+if (array_key_exists('id', $payload)) {
+    $id = filter_var($payload['id'], FILTER_VALIDATE_INT);
+    if ($id === false || $id < 1) respond(['error' => 'شناسه محصول معتبر نیست.'], 422);
+}
 $name = trim((string) ($payload['name'] ?? ''));
 $sku = trim((string) ($payload['sku'] ?? ''));
 $slug = trim((string) ($payload['slug'] ?? ''));
@@ -65,10 +69,11 @@ $profit = $payload['profit_percent'] ?? null;
 $tax = $payload['tax_percent'] ?? null;
 $status = (string) ($payload['status'] ?? 'draft');
 $isFeatured = !empty($payload['is_featured']) ? 1 : 0;
+if (strlen($description) > 20000) respond(['error' => 'توضیحات محصول بیش از حد طولانی است.'], 422);
 
 if ($name === '' || strlen($name) > 220 || $sku === '' || strlen($sku) > 100 ||
     $slug === '' || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) ||
-    !$categoryId || !$price || $price < 0 || $stock === false || $stock < 0 ||
+    !$categoryId || $price === false || $price === null || $price < 0 || $stock === false || $stock < 0 ||
     !in_array($status, ['draft', 'active', 'archived'], true)) {
     respond(['error' => 'نام، کد، شناسه دسته، نشانی انگلیسی، قیمت و موجودی را بررسی کنید.'], 422);
 }
