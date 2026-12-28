@@ -39,6 +39,14 @@ CREATE TABLE IF NOT EXISTS product_specs (
  spec_value TEXT NOT NULL, PRIMARY KEY(id), UNIQUE KEY uq_product_spec(product_id,spec_key),
  CONSTRAINT fk_product_specs_product FOREIGN KEY(product_id) REFERENCES products(id) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS auth_login_attempts (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ identity_hash CHAR(64) NOT NULL,
+ ip_hash CHAR(64) NOT NULL,
+ attempted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(id),
+ KEY idx_auth_attempts_identity_ip_time(identity_hash, ip_hash, attempted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE IF NOT EXISTS users (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, full_name VARCHAR(180) NOT NULL, email VARCHAR(190) NULL,
  phone VARCHAR(30) NOT NULL, password_hash VARCHAR(255) NOT NULL, role ENUM('customer','admin') NOT NULL DEFAULT 'customer',
