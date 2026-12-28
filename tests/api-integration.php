@@ -436,6 +436,8 @@ try {
     ];
     $zeroPriceProduct = $managedProduct;
     $zeroPriceProduct['price_irr'] = 0;
+    $zeroPriceProduct['weight_gram'] = null;
+    $zeroPriceProduct['karat'] = null;
     [$status] = api('/admin/products.php', 'POST', $zeroPriceProduct, $adminLogin['csrf_token'] ?? null, $adminCookies);
     expect($status === 422, 'Admin API allowed an active product with a zero sale price.');
     [$status, $createdProduct] = api('/admin/products.php', 'POST', $managedProduct, $adminLogin['csrf_token'] ?? null, $adminCookies);
