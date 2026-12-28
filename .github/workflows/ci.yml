@@ -47,6 +47,7 @@ jobs:
           mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_expand_store_schema.sql
           mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_add_product_featured_flag.sql
           mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_demo_commerce.sql
+          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_add_order_reservation_expiry.sql
           mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/schema.sql
           mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/seed_categories.sql
           mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/seed_demo_commerce.sql
