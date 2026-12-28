@@ -1,0 +1,7 @@
+# React Router fallback for Apache deployments of the Vite dist directory.
+# Existing files and directories (including /backend API paths) are served normally.
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+RewriteRule ^ index.html [L]
