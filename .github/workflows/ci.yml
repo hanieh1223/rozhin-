@@ -105,6 +105,9 @@ jobs:
       - name: Verify Apache SPA rewrite is included in production output
         run: |
           test -s dist/.htaccess
+          test -s dist/robots.txt
+          grep -Fq 'Disallow: /admin/' dist/robots.txt
+          grep -Fq 'Disallow: /checkout' dist/robots.txt
           grep -Fq 'RewriteEngine On' dist/.htaccess
           grep -Fq 'RewriteRule ^ index.html [L]' dist/.htaccess
           test -s backend/public/uploads/products/.htaccess
