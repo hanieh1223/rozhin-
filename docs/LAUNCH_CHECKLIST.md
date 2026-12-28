@@ -11,9 +11,13 @@ This document separates implemented application behavior from configuration and 
 - Server-side price and stock validation when creating orders; product rows are locked in a stable order.
 - Stock reservation movements, a 30-minute unpaid-order window, automatic cancellation/release, and a CLI expiry script.
 - A maximum of three simultaneous unpaid orders per customer.
+- Active catalog products must have a positive sale price; zero-priced drafts remain possible.
+- Product creation and image upload are handled as separate recoverable steps so an image failure does not create duplicate products on retry.
+- Category deactivation is blocked while active products or active child categories remain; parent-cycle validation is enforced by the API.
+- Administrator data screens provide a retry action when initial data loading fails; table actions meet the 44px minimum touch-target height.
 - Administrator/customer session checks, CSRF protection, login rate limiting, upload validation, and baseline API security headers.
 - Gold-price proxy with server-side caching and source attribution.
-- CI checks for PHP syntax, fresh database setup, legacy database migration, API integration, unit tests, and React production build.
+- CI checks for PHP syntax, fresh database setup, legacy database migration, API integration (including authentication/CSRF, catalog input bounds, active product price rules, inventory audit and category hierarchy), unit tests, and React production build.
 
 ## Owner decisions and credentials still required
 
