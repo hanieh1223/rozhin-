@@ -1,0 +1,2 @@
+.ui-icon-button{width:40px;height:40px;min-height:40px;padding:0;border-radius:var(--radius-sm);flex:0 0 auto}
+.ui-icon-button:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
