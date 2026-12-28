@@ -28,6 +28,9 @@ CREATE TABLE IF NOT EXISTS shipping_methods (
 ALTER TABLE orders
  ADD COLUMN shipping_method_id BIGINT UNSIGNED NULL AFTER address_id,
  ADD COLUMN shipping_method_name VARCHAR(160) NULL AFTER shipping_method_id,
+ ADD COLUMN shipping_tracking_code VARCHAR(100) NULL AFTER shipping_method_name,
+ ADD COLUMN shipped_at DATETIME NULL AFTER shipping_tracking_code,
+ ADD COLUMN delivered_at DATETIME NULL AFTER shipped_at,
  ADD KEY idx_orders_shipping_method (shipping_method_id);
 
 ALTER TABLE orders
