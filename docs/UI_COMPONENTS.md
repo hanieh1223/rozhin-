@@ -10,6 +10,7 @@ This document describes the shared UI primitives currently used by the React sto
 - Icon-only actions: `src/components/ui/IconButton.jsx` + `icon-button.css`
 - Inputs: `src/components/ui/Input.jsx` + `input.css`
 - Textareas: `src/components/ui/Textarea.jsx` + `textarea.css`
+- Checkboxes: `src/components/ui/Checkbox.jsx` + `checkbox.css`
 - Select controls: `src/components/ui/Select.jsx` + `select.css`
 - Form labels and helper/error text: `src/components/ui/FormField.jsx` + `form-field.css`
 - Shared product presentation: `src/components/product/ProductCard.jsx` and `ProductSection.jsx`
@@ -19,7 +20,7 @@ This document describes the shared UI primitives currently used by the React sto
 
 1. Use `Button` for standard actions. Raw `<button>` markup is allowed only inside the shared `Button` primitive; specialized controls must wrap `Button` or use a documented shared component.
 2. Use `IconButton` for icon-only actions such as menu, search, carousel arrows, and favorites.
-3. Use `Input` for text, email, password, search, numeric, and file inputs. Native checkbox inputs are allowed for checkbox semantics.
+3. Use `Input` for text, email, password, search, numeric, and file inputs. Use `Checkbox` for checkbox controls.
 4. Use `Select` for dropdown controls so height, border, focus, and typography remain consistent.
 5. Use `Textarea` for multiline text entry.
 6. Use `FormField` when a field needs a reusable label, required indicator, hint, or error wrapper. A native `<label>` wrapping its control is also valid when no extra field metadata is needed.
@@ -33,7 +34,7 @@ This document describes the shared UI primitives currently used by the React sto
 - Home page: shared site header/footer, section heading, product card, button, icon button, and shared design tokens.
 - About page: shared site header/footer, button, input, and form-field components.
 - Account and checkout: shared Button, Input, and Textarea primitives.
-- Admin product/category/order/customer screens: shared Button, Input, Select, and Textarea primitives.
+- Admin product/category/order/customer screens: shared Button, Input, Select, Textarea, and Checkbox primitives.
 - Shop page: shared product card/section, button, input, and select components.
 - Product detail and cart pages: shared buttons, product data, and site shell.
 - Error state: shared button component.
