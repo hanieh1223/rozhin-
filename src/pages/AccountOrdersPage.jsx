@@ -121,6 +121,15 @@ export default function AccountOrdersPage() {
               <div>
                 <strong><bdi>{order.order_number}</bdi></strong>
                 <small>{new Date(order.created_at).toLocaleString('fa-IR')}</small>
+                {order.items?.length > 0 && (
+                  <ul className="account-order__items">
+                    {order.items.map((item, index) => (
+                      <li key={`${order.id}-${index}`}>
+                        {item.product_name} × {new Intl.NumberFormat('fa-IR').format(Number(item.quantity) || 0)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
               <div>
                 <strong>
