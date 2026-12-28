@@ -35,7 +35,7 @@ export default function ShopPage(){
  const chooseCategory=value=>{setCategory(value);const next=new URLSearchParams(params);value?next.set('category',value):next.delete('category');setParams(next,{replace:true})};
  const activeCategory=categories.find(item=>item.slug===category);
  return <div className="store-page" dir="rtl">
-  <a className="skip-link" href="#shop-main">رفتن به محتوای اصلی</a><HomeHeader cartCount={count}/>
+  <HomeHeader cartCount={count}/>
   <main id="shop-main" className="shop-page page-container">
    <nav className="breadcrumbs" aria-label="مسیر صفحه"><Link to="/">صفحه اصلی</Link><span aria-hidden="true">/</span><span>فروشگاه</span></nav>
    <GoldPriceTicker/><header className="shop-page__header"><div><p className="eyebrow">مجموعه روژین</p><h1>فروشگاه طلا و جواهر</h1><p>محصول موردنظرتان را از میان مجموعه موجود پیدا کنید.</p></div><span className="shop-page__count">{products.length} محصول</span></header>
