@@ -17,17 +17,20 @@ import './shop.css';
 export default function ShopPage(){
  const [params,setParams]=useSearchParams();
  const [query,setQuery]=useState(params.get('q')||'');
+ const [debouncedQuery,setDebouncedQuery]=useState(params.get('q')||'');
  const [category,setCategory]=useState(params.get('category')||'');
  const [sort,setSort]=useState('featured');
  const {categories,isLoading:categoriesLoading,error:categoriesError}=useCategories();
  useEffect(()=>{setQuery(params.get('q')||'');setCategory(params.get('category')||'')},[params]);
+ useEffect(()=>{const timer=window.setTimeout(()=>setDebouncedQuery(query.trim()),300);return()=>window.clearTimeout(timer)},[query]);
+ useEffect(()=>{setParams(current=>{const next=new URLSearchParams(current);if(debouncedQuery)next.set('q',debouncedQuery);else next.delete('q');return next.toString()===current.toString()?current:next},{replace:true})},[debouncedQuery,setParams]);
  const apiSort=sort==='price-asc'?'price_asc':sort==='price-desc'?'price_desc':'featured';
- const {products,isLoading,error}=useProducts({query,sort:apiSort,category});
+ const {products,isLoading,error}=useProducts({query:debouncedQuery,sort:apiSort,category});
  const [favorites,setFavorites]=useState(()=>new Set());
  const {count,addToCart}=useCart();
  usePageMeta('فروشگاه طلا و جواهر روژین','مشاهده و جست‌وجو در محصولات فروشگاه جواهرات روژین.');
  const toggleFavorite=id=>setFavorites(current=>{const next=new Set(current);next.has(id)?next.delete(id):next.add(id);return next});
- const updateQuery=value=>{setQuery(value);const next=new URLSearchParams(params);value?next.set('q',value):next.delete('q');setParams(next,{replace:true})};
+ const updateQuery=value=>setQuery(value);
  const chooseCategory=value=>{setCategory(value);const next=new URLSearchParams(params);value?next.set('category',value):next.delete('category');setParams(next,{replace:true})};
  const activeCategory=categories.find(item=>item.slug===category);
  return <div className="store-page" dir="rtl">
