@@ -81,6 +81,7 @@ try {
         }
     }
 
+    ksort($quantities, SORT_NUMERIC);
     $subtotal = 0;
     $lines = [];
     $selectProduct = $db->prepare(
