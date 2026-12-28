@@ -15,6 +15,7 @@ This document separates implemented application behavior from configuration and 
 - React storefront routes for home, shop, product detail, cart, checkout, customer account, and order history.
 - Shared UI primitives for buttons, inputs, selects, textareas, checkboxes, form fields, and icon buttons.
 - PHP APIs for products, categories, customer registration/login/session, order creation/history, administrator login/session, product/category/customer/order management, and dashboard metrics.
+- A shared React administrator route guard validates the admin session before protected screens load; unauthenticated deep links return to the requested page after login.
 - MySQL schema, seed categories, and upgrade migrations.
 - Server-side price and stock validation when creating orders; product rows are locked in a stable order.
 - Stock reservation movements, a 30-minute unpaid-order window, automatic cancellation/release, and a CLI expiry script.
