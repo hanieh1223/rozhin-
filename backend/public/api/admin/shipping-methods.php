@@ -23,7 +23,13 @@ requireAdminCsrf();
 $payload = json_decode((string) file_get_contents('php://input'), true);
 if (!is_array($payload)) respond(['error' => 'اطلاعات روش ارسال معتبر نیست.'], 422);
 $action = (string) ($payload['action'] ?? 'save');
-$id = filter_var($payload['id'] ?? null, FILTER_VALIDATE_INT);
+$id = null;
+if (array_key_exists('id', $payload)) {
+    $id = filter_var($payload['id'], FILTER_VALIDATE_INT);
+    if ($id === false || $id < 1) {
+        respond(['error' => 'شناسه روش ارسال معتبر نیست.'], 422);
+    }
+}
 
 if ($action === 'archive') {
     if (!$id || $id < 1) respond(['error' => 'شناسه روش ارسال معتبر نیست.'], 422);
