@@ -10,7 +10,7 @@ import useCategories from '../hooks/useCategories.js';
 import Notice from '../components/ui/Notice.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
 import GoldPriceTicker from '../components/store/GoldPriceTicker.jsx';
-import './gold-price-ticker.css';
+import '../components/store/gold-price-ticker.css';
 import './home.css';
 export default function HomePage(){
  const [params]=useSearchParams(),[favorites,setFavorites]=useState(()=>new Set()),[feedback,setFeedback]=useState('');
