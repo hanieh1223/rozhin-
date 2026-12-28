@@ -72,6 +72,7 @@ export default function AdminDashboardPage() {
           <Link to="/admin/orders">سفارش‌ها</Link>
           <Link to="/admin/customers">مشتریان</Link>
           <Link to="/admin/inventory">گردش موجودی</Link>
+          <Link to="/admin/commerce-settings">قیمت‌گذاری و ارسال</Link>
         </nav>
         <Link className="admin-sidebar__store" to="/shop">مشاهده فروشگاه</Link>
       </aside>
