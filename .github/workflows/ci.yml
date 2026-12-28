@@ -9,6 +9,18 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,6 +31,28 @@ jobs:
           extensions: pdo_mysql
       - name: Check PHP syntax
         run: find backend -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Install MySQL client
+        run: sudo apt-get update && sudo apt-get install -y default-mysql-client
+      - name: Validate fresh and upgraded database schemas
+        env:
+          MYSQL_PWD: root
+        run: |
+          mysql -h 127.0.0.1 -uroot -e "CREATE DATABASE roz_hin_fresh CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE DATABASE roz_hin_upgrade CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+          mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/schema.sql
+          mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/seed_categories.sql
+          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < tests/legacy-schema.sql
+          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_expand_store_schema.sql
+          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_add_product_featured_flag.sql
+          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/schema.sql
+          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/seed_categories.sql
+          fresh_tables=$(mysql -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='roz_hin_fresh' AND table_type='BASE TABLE'")
+          upgrade_tables=$(mysql -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='roz_hin_upgrade' AND table_type='BASE TABLE'")
+          fresh_categories=$(mysql -h 127.0.0.1 -uroot roz_hin_fresh -Nse "SELECT COUNT(*) FROM categories")
+          preserved_product=$(mysql -h 127.0.0.1 -uroot roz_hin_upgrade -Nse "SELECT COUNT(*) FROM products WHERE sku='LEG-001' AND status='active' AND is_featured=0 AND stock_quantity=3")
+          test "$fresh_tables" = "17"
+          test "$upgrade_tables" = "17"
+          test "$fresh_categories" = "5"
+          test "$preserved_product" = "1"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
