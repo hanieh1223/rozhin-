@@ -13,6 +13,7 @@ This document separates implemented application behavior from configuration and 
 ## Implemented in the development branch
 
 - React storefront routes for home, shop, product detail, cart, checkout, customer account, and order history.
+- Customer order history shows purchased item snapshots and provides a direct path to resume payment for unpaid reservations; successful sign-in preserves the requested checkout/payment destination.
 - Shared UI primitives for buttons, inputs, selects, textareas, checkboxes, form fields, and icon buttons.
 - PHP APIs for products, categories, customer registration/login/session, order creation/history, administrator login/session, product/category/customer/order management, and dashboard metrics.
 - A shared React administrator route guard validates the admin session before protected screens load; unauthenticated deep links return to the requested page after login.
