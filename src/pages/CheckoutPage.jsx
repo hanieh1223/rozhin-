@@ -142,6 +142,8 @@ export default function CheckoutPage() {
                   onChange={updateField}
                   autoComplete="tel"
                   inputMode="tel"
+                  pattern="\\+?[0-9۰-۹٠-٩]{10,15}"
+                  maxLength="16"
                   required
                 />
               </label>
@@ -176,6 +178,7 @@ export default function CheckoutPage() {
                   autoComplete="postal-code"
                   inputMode="numeric"
                   pattern="[0-9۰-۹٠-٩]{10}"
+                  maxLength="10"
                   required
                 />
               </label>
