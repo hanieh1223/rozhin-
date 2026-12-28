@@ -6,10 +6,11 @@ function upsertMeta(attribute,value,content){
  tag.setAttribute('content',content);
 }
 
-export default function usePageMeta(title,description){
+export default function usePageMeta(title,description,{robots='index,follow'}={}){
  useEffect(()=>{
   document.title=title;
   upsertMeta('name','description',description);
+  upsertMeta('name','robots',robots);
   upsertMeta('property','og:title',title);
   upsertMeta('property','og:description',description);
   upsertMeta('property','og:type','website');
