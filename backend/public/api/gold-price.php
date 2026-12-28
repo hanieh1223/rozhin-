@@ -7,11 +7,15 @@ $demoSettings = getStoreSettings(database());
 if (($demoSettings['commerce_demo_mode'] ?? '1') === '1') {
     $demoRate = (int) ($demoSettings['gold_rate_18k_irr_per_gram'] ?? 0);
     if ($demoRate < 1) respond(['error' => 'نرخ آزمایشی طلا در تنظیمات مدیر ثبت نشده است.'], 503);
+    $rateTimestamp = database()->query(
+        "SELECT updated_at FROM store_settings WHERE setting_key = 'gold_rate_18k_irr_per_gram' LIMIT 1"
+    )->fetchColumn();
+    $updatedAt = $rateTimestamp ? date(DATE_ATOM, strtotime((string) $rateTimestamp)) : date(DATE_ATOM);
     respond(['data' => [
         'symbol' => 'gram18',
         'price_toman' => (int) round($demoRate / 10),
         'price_irr' => $demoRate,
-        'updated_at' => date(DATE_ATOM),
+        'updated_at' => $updatedAt,
         'market_open' => null,
         'source_name' => 'نرخ آزمایشی روژین',
         'source_url' => null,
