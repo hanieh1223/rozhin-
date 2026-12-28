@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
+import Input from '../components/ui/Input.jsx';
 import Select from '../components/ui/Select.jsx';
 import { getAdminSession } from '../services/adminService.js';
 import { getAdminOrders, updateAdminOrderStatus } from '../services/adminOrderService.js';
@@ -41,6 +42,7 @@ export default function AdminOrdersPage() {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(null);
   const [filter, setFilter] = useState('all');
+  const [query, setQuery] = useState('');
 
   async function load() {
     const [session, orders] = await Promise.all([
@@ -89,10 +91,23 @@ export default function AdminOrdersPage() {
     };
   }, []);
 
-  const filtered = useMemo(
-    () => filter === 'all' ? rows : rows.filter((order) => order.status === filter),
-    [rows, filter],
-  );
+  const filtered = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase('fa');
+    return rows.filter((order) => {
+      if (filter !== 'all' && order.status !== filter) return false;
+      if (!normalizedQuery) return true;
+      const searchable = [
+        order.order_number,
+        order.receiver_name,
+        order.receiver_phone,
+        order.customer_name,
+        order.customer_email,
+        order.shipping_tracking_code,
+        ...(order.items || []).map((item) => item.product_name),
+      ].filter(Boolean).join(' ').toLocaleLowerCase('fa');
+      return searchable.includes(normalizedQuery);
+    });
+  }, [rows, filter, query]);
 
   async function changeOrderStatus(order, nextStatus) {
     const nextLabel = STATUS_LABELS[nextStatus] || nextStatus;
@@ -140,6 +155,12 @@ export default function AdminOrdersPage() {
       <section className="admin-products__panel">
         <div className="admin-products__list-heading">
           <h2>فهرست سفارش‌ها ({filtered.length})</h2>
+          <Input
+            aria-label="جست‌وجوی سفارش‌ها"
+            placeholder="شماره سفارش، مشتری، تلفن یا محصول"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
           <Select
             aria-label="فیلتر وضعیت سفارش"
             value={filter}
@@ -238,7 +259,7 @@ export default function AdminOrdersPage() {
             </table>
             {!filtered.length && (
               <p className="admin-products__empty">
-                {rows.length ? 'سفارشی با این وضعیت وجود ندارد.' : 'هنوز سفارشی ثبت نشده است.'}
+                {rows.length ? 'سفارشی با این عبارت یا وضعیت پیدا نشد.' : 'هنوز سفارشی ثبت نشده است.'}
               </p>
             )}
           </div>
