@@ -174,7 +174,7 @@ try {
         $historyStatus === 200 &&
         (int) ($historyOrder['id'] ?? 0) === $orderId &&
         count($historyOrder['items'] ?? []) === 1 &&
-        ($historyOrder['items'][0]['product_name'] ?? '') === 'محصول آزمایشی',
+        ($historyOrder['items'][0]['product_name'] ?? '') === 'محصول آزمایشی CI',
         'Customer order history must include the purchased item snapshot.'
     );
     $snapshotQuery = $db->prepare('SELECT unit_price_irr, pricing_snapshot FROM order_items WHERE order_id=:id LIMIT 1');
