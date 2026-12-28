@@ -22,7 +22,7 @@
 2. مطمئن شوید دیتابیس درست از ستون سمت چپ phpMyAdmin انتخاب شده و جدول‌های `categories` و `products` در آن وجود دارند.
 3. فایل `database/migrations/2026_12_28_expand_store_schema.sql` را دقیقاً یک‌بار اجرا کنید. این migration ستون‌های لازم را به دو جدول قبلی اضافه می‌کند.
 4. فایل `database/migrations/2026_12_28_add_product_featured_flag.sql` را نیز دقیقاً یک‌بار اجرا کنید تا ستون و ایندکس محصولات ویژه اضافه شود.
-5. اگر جدول‌های `orders`، `order_items` و `payments` از قبل در دیتابیس وجود دارند، فایل `database/migrations/2026_12_28_demo_commerce.sql` را دقیقاً یک‌بار اجرا کنید تا فیلدهای روش ارسال، snapshot قیمت و کلید idempotency اضافه شوند.
+5. اگر جدول‌های `orders`، `order_items` و `payments` از قبل در دیتابیس وجود دارند، فایل `database/migrations/2026_12_28_demo_commerce.sql` را دقیقاً یک‌بار اجرا کنید تا فیلدهای روش ارسال، کد رهگیری و زمان‌های ارسال/تحویل، snapshot قیمت و کلید idempotency اضافه شوند.
 6. در همین حالت، اگر ستون `orders.reservation_expires_at` وجود ندارد، migration مربوط به مهلت رزرو را نیز دقیقاً یک‌بار اجرا کنید. اگر جدول سفارش از قبل وجود ندارد، هر دو migration را رد کنید؛ `schema.sql` جدول‌ها را با ساختار کامل ایجاد می‌کند.
 7. سپس فایل کامل `database/schema.sql` را Import کنید. به‌دلیل استفاده از `CREATE TABLE IF NOT EXISTS`، جدول‌های قبلی حفظ و جدول‌های جدید ایجاد می‌شوند.
 8. فایل `database/seed_categories.sql` را اجرا کنید تا دسته‌بندی‌ها ثبت یا به‌روزرسانی شوند.
