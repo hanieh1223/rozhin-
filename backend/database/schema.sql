@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS products (
     image_path VARCHAR(500) NULL,
     stock_quantity INT UNSIGNED NOT NULL DEFAULT 0,
     is_active TINYINT(1) NOT NULL DEFAULT 0,
+    is_featured TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
@@ -31,6 +32,7 @@ CREATE TABLE IF NOT EXISTS products (
     UNIQUE KEY uq_products_slug (slug),
     KEY idx_products_category_active (category_id, is_active),
     KEY idx_products_price (price_irr),
+    KEY idx_products_featured_active (is_featured, is_active, created_at),
     CONSTRAINT fk_products_category FOREIGN KEY (category_id)
         REFERENCES categories (id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
