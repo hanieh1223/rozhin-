@@ -31,6 +31,7 @@ function enforceLoginRateLimit(PDO $db, string $identifier): void
 function recordFailedLogin(PDO $db, string $identifier): void
 {
     $keys = loginAttemptIdentity($identifier);
+    $db->exec('DELETE FROM auth_login_attempts WHERE attempted_at < DATE_SUB(NOW(), INTERVAL 1 DAY)');
     $insert = $db->prepare(
         'INSERT INTO auth_login_attempts (identity_hash, ip_hash) VALUES (:identity_hash, :ip_hash)'
     );
