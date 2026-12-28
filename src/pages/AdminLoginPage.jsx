@@ -24,7 +24,7 @@ export default function AdminLoginPage() {
     getAdminSession()
       .then((session) => {
         if (!active) return;
-        if (session.authenticated) navigate('/admin', { replace: true });
+        if (session.authenticated) navigate(location.state?.from?.pathname || '/admin', { replace: true });
         else setCsrfToken(session.csrf_token || '');
       })
       .catch((requestError) => {
@@ -34,7 +34,7 @@ export default function AdminLoginPage() {
         if (active) setLoading(false);
       });
     return () => { active = false; };
-  }, [navigate]);
+  }, [navigate, location.state]);
 
   async function handleSubmit(event) {
     event.preventDefault();
