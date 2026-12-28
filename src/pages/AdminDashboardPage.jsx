@@ -80,7 +80,7 @@ export default function AdminDashboardPage() {
           <p>ورود مدیر با موفقیت انجام شده است. بخش‌های مدیریتی به‌ترتیب و با اتصال امن به پایگاه داده فعال می‌شوند.</p>
         </section>
         <section className="admin-overview-grid" aria-label="وضعیت بخش‌ها">
-          <article><span>اتصال پایگاه داده</span><strong>متصل</strong><small>بررسی‌شده از طریق API</small></article>
+          <article><span>اتصال پایگاه داده</span><strong>از طریق API</strong><small>وضعیت واقعی هنگام درخواست هر بخش بررسی می‌شود</small></article>
           <article><span>مدیریت محصولات</span><strong>فعال</strong><small>ثبت، ویرایش، بایگانی و تصاویر</small></article>
           <article><span>مدیریت سفارش‌ها</span><strong>نمایش و تغییر وضعیت</strong><small>تغییر وضعیت پرداخت‌شده نیازمند پرداخت موفق ثبت‌شده است</small></article>
         </section>
