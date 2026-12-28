@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import Input from '../components/ui/Input.jsx';
 import Select from '../components/ui/Select.jsx';
+import Textarea from '../components/ui/Textarea.jsx';
 import { getAdminSession } from '../services/adminService.js';
 import { archiveAdminProduct, getAdminProducts, saveAdminProduct, uploadAdminProductImage } from '../services/adminProductService.js';
 import { getCategories } from '../services/categoryService.js';
@@ -129,7 +130,7 @@ export default function AdminProductsPage() {
           <label>سود (درصد)<Input name="profit_percent" type="number" min="0" step="0.001" value={form.profit_percent} onChange={setField}/></label>
           <label>مالیات (درصد)<Input name="tax_percent" type="number" min="0" step="0.001" value={form.tax_percent} onChange={setField}/></label>
           <label>وضعیت انتشار<Select name="status" value={form.status} onChange={setField}><option value="draft">پیش‌نویس</option><option value="active">فعال</option><option value="archived">بایگانی</option></Select></label>
-          <label className="admin-product-form__wide">توضیحات<textarea name="description" rows="3" value={form.description} onChange={setField}/></label>
+          <label className="admin-product-form__wide">توضیحات<Textarea name="description" rows="3" value={form.description} onChange={setField}/></label>
           <label>تصویر محصول (JPG، PNG یا WebP؛ حداکثر ۵ مگابایت)<Input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event)=>setImageFile(event.target.files?.[0] || null)} /></label>
           <label className="admin-product-form__check"><input type="checkbox" name="is_featured" checked={form.is_featured} onChange={setField}/> نمایش در محصولات ویژه</label>
           <div className="admin-product-form__actions"><Button type="submit" disabled={saving}>{saving ? 'در حال ذخیره...' : editingId ? 'ذخیره تغییرات' : 'ثبت محصول'}</Button>{editingId && <Button variant="secondary" onClick={resetForm}>انصراف از ویرایش</Button>}</div>
