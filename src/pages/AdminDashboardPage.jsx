@@ -3,8 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import { getAdminOverview, getAdminSession, logoutAdmin } from '../services/adminService.js';
 import './admin.css';
+import usePageMeta from '../hooks/usePageMeta.js';
 
-export default function AdminDashboardPage() {
+export default function AdminDashboardPage() {usePageMeta('مدیریت فروشگاه | روژین','داشبورد مدیریت فروشگاه روژین.',{robots:'noindex,nofollow'});
   const navigate = useNavigate();
   const [admin, setAdmin] = useState(null);
   const [overview, setOverview] = useState(null);
