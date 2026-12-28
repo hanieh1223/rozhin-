@@ -16,27 +16,36 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     let active = true;
-    getAdminSession()
-      .then((session) => {
+
+    async function loadDashboard() {
+      setLoading(true);
+      setError('');
+      try {
+        const session = await getAdminSession();
         if (!active) return;
-        if (!session.authenticated) navigate('/admin/login', { replace: true });
-        else {
-          setAdmin(session.admin);
-          setCsrfToken(session.csrf_token || '');
-          getAdminOverview().then((result) => { if (active) setOverview(result.data); }).catch((requestError) => { if (active) setError(requestError.message); });
+        if (!session.authenticated) {
+          navigate('/admin/login', { replace: true });
+          return;
         }
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError.message);
-      })
-      .finally(() => {
+
+        setAdmin(session.admin);
+        setCsrfToken(session.csrf_token || '');
+        const result = await getAdminOverview();
+        if (active) setOverview(result.data);
+      } catch (requestError) {
+        if (active) setError(requestError.message || 'دریافت اطلاعات داشبورد ناموفق بود.');
+      } finally {
         if (active) setLoading(false);
-      });
+      }
+    }
+
+    loadDashboard();
     return () => { active = false; };
-  }, [navigate]);
+  }, [navigate, retryKey]);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -54,7 +63,13 @@ export default function AdminDashboardPage() {
   if (!admin) {
     return (
       <main className="admin-loading" dir="rtl">
-        <p role="alert">{error || 'برای مشاهده پنل ابتدا وارد شوید.'}</p>
+        {error && <p role="alert">{error}</p>}
+        {!error && <p>برای مشاهده پنل ابتدا وارد شوید.</p>}
+        {error && (
+          <Button type="button" onClick={() => setRetryKey((current) => current + 1)}>
+            تلاش دوباره
+          </Button>
+        )}
         <Link to="/admin/login">رفتن به صفحه ورود مدیر</Link>
       </main>
     );
@@ -81,7 +96,14 @@ export default function AdminDashboardPage() {
           <div><p className="admin-eyebrow">پنل مدیریت</p><h1>نمای کلی</h1></div>
           <div className="admin-topbar__user"><span>{admin?.name || 'مدیر فروشگاه'}</span><Button variant="secondary" onClick={handleLogout} disabled={loggingOut}>{loggingOut ? 'در حال خروج...' : 'خروج'}</Button></div>
         </header>
-        {error && <p className="admin-form__error" role="alert">{error}</p>}
+        {error && (
+          <div className="admin-form__error" role="alert">
+            <p>{error}</p>
+            <Button variant="secondary" onClick={() => setRetryKey((current) => current + 1)}>
+              تلاش دوباره
+            </Button>
+          </div>
+        )}
         <section className="admin-welcome">
           <p className="admin-eyebrow">ROZHIN JEWELRY</p>
           <h2>به پنل مدیریت روژین خوش آمدید</h2>
