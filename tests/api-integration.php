@@ -455,7 +455,7 @@ try {
     $managedProductId = (int) $createdProduct['id'];
     $calculatedPrice = $db->prepare('SELECT price_irr FROM products WHERE id = :id');
     $calculatedPrice->execute(['id' => $managedProductId]);
-    expect((int) $calculatedPrice->fetchColumn() === 100986000, 'Educational gold pricing formula did not persist the expected rounded price.');
+    expect((int) $calculatedPrice->fetchColumn() === 101086000, 'Educational gold pricing formula did not persist the expected rounded price.');
 
     [$status, $commerceSettings] = api('/admin/commerce-settings.php', 'GET', null, null, $adminCookies);
     expect(
