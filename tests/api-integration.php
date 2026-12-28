@@ -168,6 +168,51 @@ try {
     ], $adminSession['csrf_token'], $adminCookies);
     expect($status === 200 && !empty($adminLogin['authenticated']), 'Administrator login API failed.');
 
+    [$status, $parentCategory] = api('/admin/categories.php', 'POST', [
+        'name' => 'دسته والد آزمون',
+        'slug' => 'ci-parent-' . $suffix,
+        'description' => '',
+        'parent_id' => null,
+        'sort_order' => 90,
+        'is_active' => true,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 201 && !empty($parentCategory['id']), 'Admin category creation API failed.');
+    $parentCategoryId = (int) $parentCategory['id'];
+    [$status, $childCategory] = api('/admin/categories.php', 'POST', [
+        'name' => 'دسته فرزند آزمون',
+        'slug' => 'ci-child-' . $suffix,
+        'description' => '',
+        'parent_id' => $parentCategoryId,
+        'sort_order' => 91,
+        'is_active' => true,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 201 && !empty($childCategory['id']), 'Admin child category creation API failed.');
+    [$status] = api('/admin/categories.php', 'POST', [
+        'id' => $parentCategoryId,
+        'name' => 'دسته والد آزمون',
+        'slug' => 'ci-parent-' . $suffix,
+        'description' => '',
+        'parent_id' => null,
+        'sort_order' => 90,
+        'is_active' => false,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 409, 'Admin category update allowed deactivating a parent with an active child.');
+    [$status] = api('/admin/categories.php', 'POST', [
+        'action' => 'archive',
+        'id' => $parentCategoryId,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 409, 'Admin category archive allowed deactivating a parent with an active child.');
+    [$status] = api('/admin/categories.php', 'POST', [
+        'action' => 'archive',
+        'id' => (int) $childCategory['id'],
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 200, 'Admin child category archive API failed.');
+    [$status] = api('/admin/categories.php', 'POST', [
+        'action' => 'archive',
+        'id' => $parentCategoryId,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 200, 'Admin parent category archive failed after child deactivation.');
+
     [$status, $overview] = api('/admin/overview.php', 'GET', null, null, $adminCookies);
     expect($status === 200 && ($overview['data']['total_orders'] ?? 0) >= 1, 'Admin overview API failed.');
     [$status, $adminOrders] = api('/admin/orders.php', 'GET', null, null, $adminCookies);
