@@ -14,8 +14,10 @@ $db = new PDO($dsn, $user, $password, [
 $baseUrl = 'http://127.0.0.1:8080/api';
 $customerCookies = sys_get_temp_dir() . '/rozhin-ci-customer.cookies';
 $adminCookies = sys_get_temp_dir() . '/rozhin-ci-admin.cookies';
+$otherCustomerCookies = sys_get_temp_dir() . '/rozhin-ci-other-customer.cookies';
 file_put_contents($customerCookies, '');
 file_put_contents($adminCookies, '');
+file_put_contents($otherCustomerCookies, '');
 
 function expect(bool $condition, string $message): void
 {
@@ -286,12 +288,40 @@ try {
         'idempotency_key' => $failureKey,
     ], $customerCsrf, $customerCookies);
     expect($status === 200 && !empty($replayedPayment['replayed']) && ($replayedPayment['payment']['status'] ?? '') === 'failed', 'Payment idempotency did not return the original result.');
+    $successKey = 'test-payment-success-key-0002';
     [$status, $successfulPayment] = api('/customer/payment.php', 'POST', [
         'order_id' => $paymentOrderId,
         'scenario' => 'success',
-        'idempotency_key' => 'test-payment-success-key-0002',
+        'idempotency_key' => $successKey,
     ], $customerCsrf, $customerCookies);
     expect($status === 201 && ($successfulPayment['payment']['status'] ?? '') === 'successful' && ($successfulPayment['order_status'] ?? '') === 'paid', 'Simulated successful payment did not mark the order paid.');
+    [$status, $successReplay] = api('/customer/payment.php', 'POST', [
+        'order_id' => $paymentOrderId,
+        'scenario' => 'success',
+        'idempotency_key' => $successKey,
+    ], $customerCsrf, $customerCookies);
+    expect($status === 200 && !empty($successReplay['replayed']) && ($successReplay['payment']['status'] ?? '') === 'successful', 'Successful payment idempotency replay failed.');
+
+    $otherCustomerInsert = $db->prepare(
+        "INSERT INTO users (full_name, email, phone, password_hash, role, is_active)
+         VALUES ('مشتری دوم آزمون', 'other-customer-ci@example.test', '09120000002', :password_hash, 'customer', 1)"
+    );
+    $otherCustomerInsert->execute([
+        'password_hash' => password_hash('OtherCustomerPassword123!', PASSWORD_DEFAULT),
+    ]);
+    [$status, $otherSession] = api('/customer/session.php', 'GET', null, null, $otherCustomerCookies);
+    expect($status === 200 && !empty($otherSession['csrf_token']), 'Second customer CSRF session could not be initialized.');
+    [$status, $otherLogin] = api('/customer/login.php', 'POST', [
+        'phone' => '09120000002',
+        'password' => 'OtherCustomerPassword123!',
+    ], $otherSession['csrf_token'], $otherCustomerCookies);
+    expect($status === 200 && !empty($otherLogin['success']), 'Second customer login failed.');
+    [$status] = api('/customer/payment.php', 'POST', [
+        'order_id' => $paymentOrderId,
+        'scenario' => 'success',
+        'idempotency_key' => $failureKey,
+    ], $otherLogin['csrf_token'] ?? null, $otherCustomerCookies);
+    expect($status === 409, 'A different customer could replay another customer payment idempotency key.');
     $paidStatus = $db->prepare('SELECT status, reservation_expires_at FROM orders WHERE id=:id');
     $paidStatus->execute(['id' => $paymentOrderId]);
     $paidRow = $paidStatus->fetch();
@@ -434,4 +464,5 @@ try {
 } finally {
     @unlink($customerCookies);
     @unlink($adminCookies);
+    @unlink($otherCustomerCookies);
 }
