@@ -5,7 +5,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
 $localEnvironmentFile = __DIR__ . '/../.env';
-$localEnvironment = is_file($localEnvironmentFile) ? parse_ini_file($localEnvironmentFile, false, INI_SCANNER_RAW) : [];
+$localEnvironment = is_file($localEnvironmentFile) ? (parse_ini_file($localEnvironmentFile, false, INI_SCANNER_RAW) ?: []) : [];
 
 function setting(string $key): string
 {
