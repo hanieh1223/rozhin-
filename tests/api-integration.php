@@ -105,6 +105,8 @@ try {
         }
     }
     expect($status === 200 && is_array($publicProduct) && (int) $publicProduct['price_irr'] === 1250000, 'Public product catalog API failed.');
+    [$status] = api('/products.php?q=' . str_repeat('x', 401), 'GET', null, null, $customerCookies);
+    expect($status === 422, 'Public product search accepted an oversized query.');
 
     $adminInsert = $db->prepare(
         "INSERT INTO users (full_name, email, phone, password_hash, role, is_active)
