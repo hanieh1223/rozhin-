@@ -13,6 +13,7 @@ This document separates implemented application behavior from configuration and 
 - A maximum of three simultaneous unpaid orders per customer.
 - Active catalog products must have a positive sale price; zero-priced drafts remain possible.
 - Product creation and image upload are handled as separate recoverable steps so an image failure does not create duplicate products on retry.
+- Large product images are resized to a 1600px maximum edge and converted to WebP in the browser when supported; the server still validates MIME, dimensions, and file size.
 - Category deactivation is blocked while active products or active child categories remain; parent-cycle validation is enforced by the API.
 - Administrator data screens provide a retry action when initial data loading fails; table actions meet the 44px minimum touch-target height.
 - Administrator/customer session checks, CSRF protection, login rate limiting, upload validation, and baseline API security headers.
