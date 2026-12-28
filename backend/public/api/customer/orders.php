@@ -149,6 +149,7 @@ try {
             $updatePrice = $db->prepare('UPDATE products SET price_irr = :price WHERE id = :id');
             $updatePrice->execute(['price' => $unitPrice, 'id' => $product['id']]);
         }
+        $product['price_irr'] = $unitPrice;
         $lines[] = [
             'product' => $product,
             'quantity' => $quantity,
