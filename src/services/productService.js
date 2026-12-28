@@ -12,9 +12,9 @@ function toToman(rialValue){
 
 function normalizeProduct(raw){
  const priceToman=toToman(raw.price_irr);
- const imagePath=raw.image_path||'/img/mahsoljpg.jpg';
+ const imagePath=raw.image_path||'';
  const isAbsolute=imagePath.startsWith('http://')||imagePath.startsWith('https://');
- const image=isAbsolute?imagePath:new URL(imagePath.startsWith('/')?imagePath.slice(1):imagePath,`${API_BASE_URL}/`).toString();
+ const image=!imagePath?'/img/mahsoljpg.jpg':isAbsolute?imagePath:new URL(imagePath.startsWith('/')?imagePath.slice(1):imagePath,`${API_BASE_URL}/`).toString();
  return {
   id:String(raw.slug||raw.sku||raw.id),
   databaseId:raw.id,
