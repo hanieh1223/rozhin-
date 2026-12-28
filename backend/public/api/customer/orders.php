@@ -23,7 +23,8 @@ try {
 if ($method === 'GET') {
     try {
         $statement = $db->prepare(
-            'SELECT id, order_number, total_amount_irr, status, reservation_expires_at, created_at
+            'SELECT id, order_number, total_amount_irr, status, reservation_expires_at,
+                    shipping_method_name, shipping_tracking_code, shipped_at, delivered_at, created_at
              FROM orders WHERE user_id = :user_id ORDER BY id DESC'
         );
         $statement->execute(['user_id' => $customer['id']]);
