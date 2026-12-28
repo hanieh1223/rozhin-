@@ -1,8 +1,9 @@
 import React,{useEffect,useState} from 'react';
-import {slides,categories,services,articles} from '../../data/storeData.js';
+import {slides,services,articles,categories as fallbackCategories} from '../../data/storeData.js';
 import SectionHeading from '../SectionHeading.jsx';
 import Button from '../ui/Button.jsx';
 import IconButton from '../ui/IconButton.jsx';
+const categoryImages={service:'/img/cervis.jpg','half-set':'/img/nimset.jpg',bracelet:'/img/dastband.jpg','ring-band':'/img/halghe.jpg',ring:'/img/angoshtar.jpg'};
 export function HeroCarousel(){
  const [active,setActive]=useState(0),[paused,setPaused]=useState(false);
  useEffect(()=>{if(paused)return undefined;const id=window.setInterval(()=>setActive(v=>(v+1)%slides.length),5000);return()=>window.clearInterval(id)},[paused]);
@@ -15,6 +16,9 @@ export function HeroCarousel(){
   <Button type="button" variant="secondary" className="hero-carousel__pause" onClick={()=>setPaused(v=>!v)} aria-pressed={paused}>{paused?'ادامه نمایش':'توقف نمایش'}</Button>
  </section>;
 }
-export function CategoryGrid(){return <nav className="category-grid" aria-label="دسته‌بندی محصولات">{categories.map((c,i)=><a key={c.title} className={`category-tile category-tile--${i+1}`} href={`/shop?category=${encodeURIComponent(c.title)}`} style={{backgroundImage:`linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.58)),url("${c.image}")`}}><span>{c.title}</span></a>)}</nav>}
+export function CategoryGrid({categories=[]}){
+ const items=categories.length?categories:fallbackCategories.map((item,index)=>({id:item.title,slug:['service','half-set','bracelet','ring-band','ring'][index],name:item.title}));
+ return <nav className="category-grid" aria-label="دسته‌بندی محصولات">{items.map((item,i)=>{const image=categoryImages[item.slug]||'/img/mahsoljpg.jpg';return <a key={item.id||item.slug} className={`category-tile category-tile--${i+1}`} href={`/shop?category=${encodeURIComponent(item.slug)}`} style={{backgroundImage:`linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.58)),url("${image}")`}}><span>{item.name}</span></a>})}</nav>;
+}
 export function ServiceGrid(){return <section className="service-grid page-container" aria-label="خدمات روژین">{services.map(s=><article className="service-card" key={s.id}><span className="service-card__icon" aria-hidden="true">{s.icon}</span><h2>{s.title}</h2><p>{s.description}</p><a href="#contact">بیشتر بدانید <span aria-hidden="true">←</span></a></article>)}</section>}
 export function ArticleGrid(){return <section className="article-section page-container" id="articles" aria-labelledby="articles-heading"><SectionHeading id="articles-heading" title="اخبار و مقالات"/><div className="article-grid">{articles.map(a=><article className="article-card" key={a.id}><img src={a.image} alt={a.imageAlt} loading="lazy"/><div className="article-card__content"><h3>{a.title}</h3><p>{a.excerpt}</p><a href="#contact">ادامه مطلب</a></div></article>)}</div></section>}
