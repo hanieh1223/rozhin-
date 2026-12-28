@@ -127,6 +127,18 @@ export default function AccountOrdersPage() {
                   <bdi>{formatRialAsToman(order.total_amount_irr)}</bdi> تومان
                 </strong>
                 <small>{ORDER_STATUS_LABELS[order.status] || order.status}</small>
+                {order.shipping_method_name && (
+                  <small>روش ارسال: {order.shipping_method_name}</small>
+                )}
+                {order.shipping_tracking_code && (
+                  <small>کد رهگیری: <bdi>{order.shipping_tracking_code}</bdi></small>
+                )}
+                {order.shipped_at && (
+                  <small>تاریخ ارسال: <bdi>{order.shipped_at}</bdi></small>
+                )}
+                {order.delivered_at && (
+                  <small>تاریخ تحویل: <bdi>{order.delivered_at}</bdi></small>
+                )}
                 {order.status === 'awaiting_payment' && order.reservation_expires_at && (
                   <small>
                     پایان مهلت رزرو: <bdi>{order.reservation_expires_at}</bdi>
