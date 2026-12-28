@@ -6,7 +6,7 @@ function CartIcon(){return <svg aria-hidden="true" viewBox="0 0 256 256" width="
 function HeaderContent({about=false,cartCount=0}){
  const [menuOpen,setMenuOpen]=useState(false),[searchOpen,setSearchOpen]=useState(false),[search,setSearch]=useState('');
  const navigate=useNavigate(),close=()=>setMenuOpen(false);
- const items=[['روژین','/'],['فروشگاه','/#products'],['وبلاگ','/#articles'],['درباره ما','/about'],['تماس با ما','/#contact'],['ورود','/about#register']];
+ const items=[['روژین','/'],['فروشگاه','/shop'],['وبلاگ','/#articles'],['درباره ما','/about'],['تماس با ما','/#contact'],['ورود','/about#register']];
  const submitSearch=e=>{e.preventDefault();const q=search.trim();navigate(q?`/?q=${encodeURIComponent(q)}#products`:'/#products');close()};
  return <header className={`header site-header ${about?'site-header--about':''}`}>
   <IconButton className="mobile-menu-toggle" type="button" aria-label="باز و بسته کردن منو" aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?'×':'☰'}</IconButton>
@@ -16,7 +16,7 @@ function HeaderContent({about=false,cartCount=0}){
     {searchOpen&&<Input autoFocus type="search" aria-label="جست‌وجوی محصولات" placeholder="نام یا کد محصول..." value={search} onChange={e=>setSearch(e.target.value)}/>}
     <IconButton type={searchOpen?'submit':'button'} aria-label={searchOpen?'جست‌وجو':'نمایش جست‌وجو'} onClick={()=>{if(!searchOpen)setSearchOpen(true)}}><svg aria-hidden="true" viewBox="0 0 256 256" width="24" height="24" fill="currentColor"><path d="M229.66 218.34 179.59 168.28a88.1 88.1 0 1 0-11.31 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32ZM40 112a72 72 0 1 1 72 72 72.08 72.08 0 0 1-72-72Z"/></svg></IconButton>
    </form>
-   {!about&&<Link to="/#products" className="header-cart" aria-label={`سبد خرید نمایشی، ${cartCount} محصول`}><CartIcon/>{cartCount>0&&<span className="header-cart__count">{cartCount}</span>}</Link>}
+   {!about&&<Link to="/cart" className="header-cart" aria-label={`سبد خرید نمایشی، ${cartCount} محصول`}><CartIcon/>{cartCount>0&&<span className="header-cart__count">{cartCount}</span>}</Link>}
   </div>
   <Link to="/" className="site-logo" aria-label="صفحه اصلی روژین"><img className="img_heder_logo" src="/img/logo.png" alt="جواهرات روژین" width="112" height="68"/></Link>
  </header>;
