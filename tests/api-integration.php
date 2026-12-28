@@ -168,6 +168,15 @@ try {
     ], $customerCsrf, $customerCookies);
     expect($status === 201 && ($created['order']['total_amount_irr'] ?? 0) === 3700000 && ($created['order']['shipping_cost_irr'] ?? 0) === 1200000, 'Customer order creation failed: HTTP ' . $status . ' ' . json_encode($created, JSON_UNESCAPED_UNICODE));
     $orderId = (int) $created['order']['id'];
+    [$historyStatus, $history] = api('/customer/orders.php', 'GET', null, null, $customerCookies);
+    $historyOrder = $history['data'][0] ?? [];
+    expect(
+        $historyStatus === 200 &&
+        (int) ($historyOrder['id'] ?? 0) === $orderId &&
+        count($historyOrder['items'] ?? []) === 1 &&
+        ($historyOrder['items'][0]['product_name'] ?? '') === 'محصول آزمایشی',
+        'Customer order history must include the purchased item snapshot.'
+    );
     $snapshotQuery = $db->prepare('SELECT unit_price_irr, pricing_snapshot FROM order_items WHERE order_id=:id LIMIT 1');
     $snapshotQuery->execute(['id' => $orderId]);
     $orderSnapshot = $snapshotQuery->fetch();
