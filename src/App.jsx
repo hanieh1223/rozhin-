@@ -13,6 +13,7 @@ import CartPage from './pages/CartPage.jsx';
 import CheckoutPage from './pages/CheckoutPage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import AccountOrdersPage from './pages/AccountOrdersPage.jsx';
+import PaymentPage from './pages/PaymentPage.jsx';
 
 import AdminLoginPage from './pages/AdminLoginPage.jsx';
 import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
@@ -33,6 +34,7 @@ function AppRoutes() {
       <Route path="/checkout" element={<CheckoutPage/>}/>
       <Route path="/account" element={<AccountPage/>}/>
       <Route path="/account/orders" element={<AccountOrdersPage/>}/>
+      <Route path="/payment/:orderId" element={<PaymentPage/>}/>
 
       <Route path="/admin/login" element={<AdminLoginPage/>}/>
       <Route path="/admin" element={<AdminDashboardPage/>}/>
