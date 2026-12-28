@@ -32,7 +32,7 @@ try {
     };
 
     $sql = 'SELECT p.id, p.sku, p.slug, p.name, p.description, p.price_irr,
-                   p.weight_gram, p.karat, p.labor_fee_irr, p.image_path,
+                   p.weight_gram, p.karat, p.labor_fee_irr, p.image_path, p.is_featured,
                    (p.stock_quantity > 0) AS is_available,
                    c.slug AS category_slug, c.name AS category_name
             FROM products p
