@@ -65,6 +65,26 @@ $postal = $normalizeDigits($postal);
 try {
     $db->beginTransaction();
 
+    // Serialize checkout attempts for this customer to prevent concurrent unpaid-order hoarding.
+    $lockCustomer = $db->prepare(
+        "SELECT id FROM users WHERE id = :id AND role = 'customer' AND is_active = 1 FOR UPDATE"
+    );
+    $lockCustomer->execute(['id' => $customer['id']]);
+    if (!$lockCustomer->fetch()) {
+        throw new DomainException('حساب کاربری برای ثبت سفارش فعال نیست.');
+    }
+
+    $activeOrders = $db->prepare(
+        "SELECT id FROM orders
+         WHERE user_id = :user_id AND status = 'awaiting_payment'
+           AND reservation_expires_at > NOW()
+         ORDER BY id DESC LIMIT 3 FOR UPDATE"
+    );
+    $activeOrders->execute(['user_id' => $customer['id']]);
+    if (count($activeOrders->fetchAll()) >= 3) {
+        throw new DomainException('حداکثر سه سفارش پرداخت‌نشده می‌توانید هم‌زمان داشته باشید. ابتدا سفارش‌های قبلی را تعیین تکلیف کنید.');
+    }
+
     $quantities = [];
     foreach ($data['items'] as $item) {
         if (!is_array($item)) {
