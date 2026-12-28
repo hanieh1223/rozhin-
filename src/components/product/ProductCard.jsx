@@ -8,6 +8,7 @@ function Heart({filled}){
 }
 
 export default function ProductCard({product,favorite,onFavorite,onAdd}){
+  const unavailable=product.available===false;
   return (
     <article className="product-card">
       <div className="product-card__media">
@@ -19,7 +20,7 @@ export default function ProductCard({product,favorite,onFavorite,onAdd}){
       <div className="product-card__body">
         <h3><Link to={`/product/${product.id}`}>{product.name}</Link></h3>
         <p className="product-card__price"><bdi>{product.price}</bdi> <span>تومان</span></p>
-        <Button variant="secondary" className="product-card__add" type="button" onClick={()=>onAdd(product)}>افزودن به سبد</Button>
+        <Button variant="secondary" className="product-card__add" type="button" disabled={unavailable} onClick={()=>onAdd(product)}>{unavailable?'ناموجود':'افزودن به سبد'}</Button>
       </div>
     </article>
   );
