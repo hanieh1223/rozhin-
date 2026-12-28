@@ -29,9 +29,10 @@ This document separates implemented application behavior from configuration and 
 - Category deactivation is blocked while active products or active child categories remain; parent-cycle validation is enforced by the API.
 - The administrator can review the latest 200 inventory movements, including initial stock, adjustments, order reservations, and releases.
 - Administrator data screens provide a retry action when initial data loading fails; table actions meet the 44px minimum touch-target height.
+- Order management supports combined status filtering and text search across order number, customer, phone, tracking code and purchased product names.
 - Administrator/customer session checks, CSRF protection, login rate limiting, upload validation, and baseline API security headers.
 - Gold-rate endpoint with clearly labeled database-backed demo rate by default and an optional Talasanj server proxy.
-- CI checks for PHP syntax, fresh database setup, legacy database migration, repeatable demo seeds, API integration (including authentication/CSRF, pricing persistence, simulated payment idempotency/ownership, shipping CRUD, catalog input bounds, inventory audit and category hierarchy), unit tests, and React production build.
+- CI checks for PHP syntax, fresh database setup, legacy database migration, repeatable demo seeds, API integration (including authentication/CSRF, pricing persistence, simulated payment idempotency/ownership, shipping CRUD and malformed-ID rejection, catalog input bounds, paid-order transition protection, inventory audit and category hierarchy), unit tests, and React production build.
 
 ## Owner decisions and credentials still required only for real commerce
 
