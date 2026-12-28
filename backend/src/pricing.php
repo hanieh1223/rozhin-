@@ -48,31 +48,53 @@ function calculateProductPrice(PDO $db, array $product, ?array $settings = null)
         throw new DomainException('عیار محصول نمی‌تواند بیشتر از ۲۴ باشد.');
     }
 
-    $rate = (int) (($product['gold_rate_irr_per_gram'] ?? null) ?: ($settings['gold_rate_18k_irr_per_gram'] ?? 0));
-    if ($rate < 1) {
-        throw new DomainException('نرخ آزمایشی هر گرم طلای ۱۸ عیار در تنظیمات ثبت نشده است.');
-    }
-
-    $labor = (int) ($product['labor_fee_irr'] ?? 0);
+    $rateValue = ($product['gold_rate_irr_per_gram'] ?? null) ?: ($settings['gold_rate_18k_irr_per_gram'] ?? 0);
+    $laborValue = $product['labor_fee_irr'] ?? 0;
     $profitPercent = isset($product['profit_percent']) && $product['profit_percent'] !== null && $product['profit_percent'] !== ''
         ? (float) $product['profit_percent']
         : (float) ($settings['default_profit_percent'] ?? 7);
     $taxPercent = isset($product['tax_percent']) && $product['tax_percent'] !== null && $product['tax_percent'] !== ''
         ? (float) $product['tax_percent']
         : (float) ($settings['default_tax_percent'] ?? 10);
-    $rounding = max(1, (int) ($settings['price_rounding_irr'] ?? 1000));
+    $roundingValue = $settings['price_rounding_irr'] ?? 1000;
 
-    if ($profitPercent < 0 || $profitPercent > 100 || $taxPercent < 0 || $taxPercent > 100) {
-        throw new DomainException('درصد سود یا مالیات خارج از محدوده مجاز است.');
+    if (!is_numeric($rateValue) || !is_finite((float) $rateValue) ||
+        (float) $rateValue < 1 || (float) $rateValue > PHP_INT_MAX ||
+        !is_numeric($laborValue) || !is_finite((float) $laborValue) ||
+        (float) $laborValue < 0 || (float) $laborValue > PHP_INT_MAX ||
+        !is_finite($weight) || !is_finite($karat) ||
+        !is_finite($profitPercent) || !is_finite($taxPercent) ||
+        $profitPercent < 0 || $profitPercent > 100 ||
+        $taxPercent < 0 || $taxPercent > 100 ||
+        !is_numeric($roundingValue) || !is_finite((float) $roundingValue) ||
+        (float) $roundingValue < 1 || (float) $roundingValue > PHP_INT_MAX) {
+        throw new DomainException('نرخ، اجرت، وزن، عیار یا درصدهای قیمت‌گذاری خارج از محدوده مجاز است.');
     }
 
-    $metal = (int) round($weight * $rate * ($karat / 18));
-    $profit = (int) round(($metal + $labor) * $profitPercent / 100);
-    $tax = (int) round(($labor + $profit) * $taxPercent / 100);
-    $rawTotal = $metal + $labor + $profit + $tax;
-    $final = (int) (round($rawTotal / $rounding) * $rounding);
+    $rate = (int) $rateValue;
+    $labor = (int) $laborValue;
+    $rounding = (int) $roundingValue;
+    $metalValue = $weight * $rate * ($karat / 18);
+    $profitValue = ($metalValue + $labor) * $profitPercent / 100;
+    $taxValue = ($labor + $profitValue) * $taxPercent / 100;
+    $rawTotal = $metalValue + $labor + $profitValue + $taxValue;
 
-    if ($metal < 1 || $final < 1 || $final > PHP_INT_MAX) {
+    if (!is_finite($metalValue) || !is_finite($profitValue) ||
+        !is_finite($taxValue) || !is_finite($rawTotal) ||
+        $rawTotal < 1 || $rawTotal > PHP_INT_MAX) {
+        throw new DomainException('مبلغ محاسبه‌شده محصول معتبر یا قابل ذخیره نیست.');
+    }
+
+    $metal = (int) round($metalValue);
+    $profit = (int) round($profitValue);
+    $tax = (int) round($taxValue);
+    $roundedTotal = round($rawTotal / $rounding) * $rounding;
+    if (!is_finite($roundedTotal) || $roundedTotal < 1 || $roundedTotal > PHP_INT_MAX) {
+        throw new DomainException('مبلغ نهایی پس از گرد کردن خارج از محدوده مجاز است.');
+    }
+    $final = (int) $roundedTotal;
+
+    if ($metal < 1 || $final < 1) {
         throw new DomainException('مبلغ محاسبه‌شده محصول معتبر نیست.');
     }
 
