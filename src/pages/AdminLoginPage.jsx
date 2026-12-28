@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
+import Input from '../components/ui/Input.jsx';
 import { getAdminSession, loginAdmin } from '../services/adminService.js';
 import './admin.css';
 
@@ -57,9 +58,9 @@ export default function AdminLoginPage() {
         <p className="admin-auth__description">برای ورود به پنل مدیریت، اطلاعات حساب مدیر را وارد کنید.</p>
         <form className="admin-form" onSubmit={handleSubmit}>
           <label htmlFor="admin-identifier">شماره موبایل یا ایمیل</label>
-          <input id="admin-identifier" name="identifier" autoComplete="username" value={identifier} onChange={(event) => setIdentifier(event.target.value)} required disabled={loading || submitting} />
+          <Input id="admin-identifier" name="identifier" autoComplete="username" value={identifier} onChange={(event) => setIdentifier(event.target.value)} required disabled={loading || submitting} />
           <label htmlFor="admin-password">رمز عبور</label>
-          <input id="admin-password" name="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required disabled={loading || submitting} />
+          <Input id="admin-password" name="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required disabled={loading || submitting} />
           {error && <p className="admin-form__error" role="alert">{error}</p>}
           <Button type="submit" disabled={loading || submitting || !csrfToken}>{loading ? 'در حال بررسی...' : submitting ? 'در حال ورود...' : 'ورود به پنل'}</Button>
         </form>
