@@ -4,6 +4,7 @@ import {allProducts,categories} from '../data/storeData.js';
 import {useCart} from '../context/CartContext.jsx';
 import ProductSection from '../components/product/ProductSection.jsx';
 import Input from '../components/ui/Input.jsx';
+import Select from '../components/ui/Select.jsx';
 import Button from '../components/ui/Button.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import {HomeHeader} from '../components/SiteHeader.jsx';
@@ -37,7 +38,7 @@ export default function ShopPage(){
    <header className="shop-page__header"><div><p className="eyebrow">مجموعه روژین</p><h1>فروشگاه طلا و جواهر</h1><p>محصول موردنظرتان را از میان مجموعه موجود پیدا کنید.</p></div><span className="shop-page__count">{filtered.length} محصول</span></header>
    <section className="shop-toolbar" aria-label="فیلتر محصولات">
     <div className="shop-toolbar__search"><label htmlFor="shop-search">جست‌وجوی محصول</label><Input id="shop-search" type="search" value={query} onChange={e=>updateQuery(e.target.value)} placeholder="نام، دسته یا کد محصول"/></div>
-    <div className="shop-toolbar__sort"><label htmlFor="shop-sort">مرتب‌سازی</label><select id="shop-sort" value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">پیش‌فرض</option><option value="price-asc">ارزان‌ترین</option><option value="price-desc">گران‌ترین</option></select></div>
+    <div className="shop-toolbar__sort"><label htmlFor="shop-sort">مرتب‌سازی</label><Select id="shop-sort" value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">پیش‌فرض</option><option value="price-asc">ارزان‌ترین</option><option value="price-desc">گران‌ترین</option></Select></div>
    </section>
    <div className="shop-categories" aria-label="دسته‌بندی محصولات">
     {['همه',...categories.map(item=>item.title)].map(item=><Button key={item} variant={category===item?'primary':'secondary'} type="button" aria-pressed={category===item} onClick={()=>chooseCategory(item)}>{item}</Button>)}
