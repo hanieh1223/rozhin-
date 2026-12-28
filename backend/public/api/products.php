@@ -9,12 +9,18 @@ try {
     $conditions = ['p.is_active = 1', 'c.is_active = 1'];
     $parameters = [];
     $query = trim((string) ($_GET['q'] ?? ''));
+    if (strlen($query) > 400) {
+        respond(['error' => 'عبارت جست‌وجو بیش از حد طولانی است.'], 422);
+    }
     if ($query !== '') {
         $conditions[] = '(p.name LIKE :name_query OR p.sku LIKE :sku_query)';
         $parameters['name_query'] = '%' . $query . '%';
         $parameters['sku_query'] = '%' . $query . '%';
     }
     $category = trim((string) ($_GET['category'] ?? ''));
+    if (strlen($category) > 120) {
+        respond(['error' => 'دسته‌بندی انتخاب‌شده معتبر نیست.'], 422);
+    }
     if ($category !== '') {
         $conditions[] = 'c.slug = :category_slug';
         $parameters['category_slug'] = $category;
