@@ -63,7 +63,7 @@ jobs:
         run: |
           php -S 127.0.0.1:8080 -t backend/public > /tmp/rozhin-api.log 2>&1 &
           server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          trap 'status=$?; kill "$server_pid" 2>/dev/null || true; if [ "$status" -ne 0 ]; then cat /tmp/rozhin-api.log; fi; exit "$status"' EXIT
           for attempt in {1..20}; do
             if curl --silent --fail http://127.0.0.1:8080/api/health.php > /dev/null; then
               php tests/api-integration.php
