@@ -78,6 +78,18 @@ export default function AdminCommerceSettingsPage() {
     return () => { active = false; };
   }, [load]);
 
+  async function retryLoad() {
+    setLoading(true);
+    setError('');
+    try {
+      await load();
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   const preview = useMemo(() => {
     const weight = 1.25;
     const karat = 18;
@@ -183,7 +195,14 @@ export default function AdminCommerceSettingsPage() {
         <Link to="/admin">بازگشت به داشبورد</Link>
       </header>
 
-      {error && <div className="admin-form__error" role="alert">{error}</div>}
+      {error && (
+        <div className="admin-form__error" role="alert">
+          <p>{error}</p>
+          <Button variant="secondary" onClick={retryLoad} disabled={loading}>
+            تلاش دوباره
+          </Button>
+        </div>
+      )}
       {notice && <p className="admin-products__notice" role="status">{notice}</p>}
 
       {loading ? <p role="status">در حال دریافت تنظیمات...</p> : (
