@@ -36,6 +36,13 @@ export default function AdminProductsPage() {
     setCategories(categoryRows);
   }, []);
 
+  async function retryLoad() {
+    setLoading(true);
+    try { await load(); }
+    catch (requestError) { setError(requestError.message); }
+    finally { setLoading(false); }
+  }
+
   useEffect(() => {
     let active = true;
     Promise.all([getAdminSession(), getAdminProducts(), getCategories()])
@@ -126,7 +133,7 @@ export default function AdminProductsPage() {
         <div><p className="admin-eyebrow">مدیریت فروشگاه</p><h1>محصولات</h1><p>ثبت و نگهداری اطلاعات محصولات جواهرات روژین</p></div>
         <div className="admin-products__actions"><span>{admin?.name || 'مدیر'}</span><Link to="/admin">بازگشت به داشبورد</Link></div>
       </header>
-      {error && <p className="admin-form__error" role="alert">{error}</p>}
+      {error && <div className="admin-form__error" role="alert"><span>{error}</span><Button variant="secondary" onClick={retryLoad} disabled={loading}>تلاش دوباره</Button></div>}
       {notice && <p className="admin-products__notice" role="status">{notice}</p>}
       <section className="admin-products__panel">
         <h2>{editingId ? 'ویرایش محصول' : 'افزودن محصول جدید'}</h2>
