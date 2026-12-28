@@ -21,7 +21,7 @@ export default function CartPage(){
     <div className="cart-layout">
      <section className="cart-items" aria-label="محصولات سبد خرید">
       {items.map(({product,quantity})=><article className="cart-item" key={product.id}>
-       <Link to={`/product/${product.id}`} className="cart-item__image"><img src={product.image} alt={product.name}/></Link>
+       <Link to={`/product/${product.id}`} className="cart-item__image"><img src={product.image} alt={product.name} loading="lazy" decoding="async"/></Link>
        <div className="cart-item__details"><Link to={`/product/${product.id}`}><h2>{product.name}</h2></Link><p>کد: <bdi>{product.id}</bdi></p><strong><bdi>{product.price}</bdi> تومان</strong></div>
        <div className="cart-item__actions"><span className="cart-item__quantity-label">تعداد</span><div className="cart-item__quantity"><Button variant="secondary" aria-label="افزایش تعداد" onClick={()=>setQuantity(product.id,quantity+1)}>+</Button><output aria-live="polite">{quantity}</output><Button variant="secondary" aria-label="کاهش تعداد" disabled={quantity<=1} onClick={()=>setQuantity(product.id,quantity-1)}>−</Button></div><Button variant="ghost" onClick={()=>removeFromCart(product.id)}>حذف</Button></div>
       </article>)}
