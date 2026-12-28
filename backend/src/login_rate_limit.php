@@ -7,7 +7,7 @@ function loginAttemptIdentity(string $identifier): array
 {
     $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
     return [
-        'identity_hash' => hash('sha256', mb_strtolower(trim($identifier), 'UTF-8')),
+        'identity_hash' => hash('sha256', strtolower(trim($identifier))),
         'ip_hash' => hash('sha256', $ip),
     ];
 }
