@@ -211,6 +211,51 @@ try {
     expect($status === 200 && !empty($sessionAfterLogin['authenticated']), 'Customer session was not re-established after login.');
     $customerCsrf = $sessionAfterLogin['csrf_token'];
 
+    [$status, $paymentOrder] = api('/customer/orders.php', 'POST', [
+        'receiver_name' => 'کاربر آزمون',
+        'receiver_phone' => '09120000000',
+        'province' => 'تهران',
+        'city' => 'تهران',
+        'postal_code' => '1234567890',
+        'shipping_address' => 'خیابان آزمایش، پلاک ۱۲، واحد ۳',
+        'shipping_method_id' => $shippingMethodId,
+        'items' => [['product_id' => $productId, 'quantity' => 1]],
+    ], $customerCsrf, $customerCookies);
+    expect($status === 201, 'Payment test order could not be created.');
+    $paymentOrderId = (int) $paymentOrder['order']['id'];
+    [$status, $paymentView] = api('/customer/payment.php?order_id=' . $paymentOrderId, 'GET', null, null, $customerCookies);
+    expect($status === 200 && ($paymentView['data']['total_amount_irr'] ?? 0) === 2450000, 'Payment summary omitted shipping cost.');
+    [$status] = api('/customer/payment.php', 'POST', [
+        'order_id' => $paymentOrderId,
+        'scenario' => 'success',
+        'idempotency_key' => 'test-payment-key-no-csrf-001',
+    ], null, $customerCookies);
+    expect($status === 419, 'Simulated payment accepted a request without CSRF.');
+    $failureKey = 'test-payment-failure-key-0001';
+    [$status, $failedPayment] = api('/customer/payment.php', 'POST', [
+        'order_id' => $paymentOrderId,
+        'scenario' => 'failure',
+        'idempotency_key' => $failureKey,
+    ], $customerCsrf, $customerCookies);
+    expect($status === 201 && ($failedPayment['payment']['status'] ?? '') === 'failed', 'Simulated payment failure scenario failed.');
+    [$status, $replayedPayment] = api('/customer/payment.php', 'POST', [
+        'order_id' => $paymentOrderId,
+        'scenario' => 'success',
+        'idempotency_key' => $failureKey,
+    ], $customerCsrf, $customerCookies);
+    expect($status === 200 && !empty($replayedPayment['replayed']) && ($replayedPayment['payment']['status'] ?? '') === 'failed', 'Payment idempotency did not return the original result.');
+    [$status, $successfulPayment] = api('/customer/payment.php', 'POST', [
+        'order_id' => $paymentOrderId,
+        'scenario' => 'success',
+        'idempotency_key' => 'test-payment-success-key-0002',
+    ], $customerCsrf, $customerCookies);
+    expect($status === 201 && ($successfulPayment['payment']['status'] ?? '') === 'successful' && ($successfulPayment['order_status'] ?? '') === 'paid', 'Simulated successful payment did not mark the order paid.');
+    $paidStatus = $db->prepare('SELECT status, reservation_expires_at FROM orders WHERE id=:id');
+    $paidStatus->execute(['id' => $paymentOrderId]);
+    $paidRow = $paidStatus->fetch();
+    expect($paidRow['status'] === 'paid' && $paidRow['reservation_expires_at'] === null, 'Successful payment did not finalize the order reservation.');
+
+
     [$status] = api('/admin/products.php', 'POST', [], null, $adminCookies);
     expect($status === 419, 'Administrator product mutation accepted a request without a CSRF token.');
 
