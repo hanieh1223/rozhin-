@@ -51,9 +51,22 @@ try {
     }
     if ($parentId!==null && ($parentId===false||$parentId<1||($id!==null&&(int)$parentId===$id))) respond(['error'=>'دسته والد معتبر نیست.'],422);
     if ($parentId!==null) {
-        $parent=$db->prepare('SELECT id FROM categories WHERE id=:id AND is_active=1');
-        $parent->execute(['id'=>$parentId]);
-        if (!$parent->fetch()) respond(['error'=>'دسته والد فعال پیدا نشد.'],422);
+        $parentQuery=$db->prepare('SELECT id,parent_id FROM categories WHERE id=:id AND is_active=1');
+        $ancestorId=(int)$parentId;
+        $visited=[];
+        while ($ancestorId>0) {
+            if ($id!==null && $ancestorId===(int)$id) {
+                respond(['error'=>'انتخاب این دسته به‌عنوان والد باعث ایجاد چرخه در ساختار دسته‌بندی می‌شود.'],422);
+            }
+            if (isset($visited[$ancestorId])) {
+                respond(['error'=>'ساختار والدهای دسته‌بندی معتبر نیست.'],409);
+            }
+            $visited[$ancestorId]=true;
+            $parentQuery->execute(['id'=>$ancestorId]);
+            $ancestor=$parentQuery->fetch();
+            if (!$ancestor) respond(['error'=>'دسته والد فعال پیدا نشد.'],422);
+            $ancestorId=$ancestor['parent_id']===null?0:(int)$ancestor['parent_id'];
+        }
     }
     if ($id) {
         $statement=$db->prepare('UPDATE categories SET parent_id=:parent_id,slug=:slug,name=:name,description=:description,is_active=:active,sort_order=:sort_order WHERE id=:id');
