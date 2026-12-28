@@ -69,6 +69,13 @@ try {
             'threshold'=>$threshold,'min_days'=>$minDays,'max_days'=>$maxDays,
             'sort_order'=>$sort,'active'=>$active,'id'=>$id,
         ]);
+        if ($save->rowCount() === 0) {
+            $exists = $db->prepare('SELECT id FROM shipping_methods WHERE id = :id LIMIT 1');
+            $exists->execute(['id' => $id]);
+            if (!$exists->fetch()) {
+                respond(['error' => 'روش ارسال پیدا نشد.'], 404);
+            }
+        }
         respond(['success'=>true,'id'=>$id]);
     }
     $save = $db->prepare(
