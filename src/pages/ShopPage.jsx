@@ -1,7 +1,9 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
-import {allProducts,categories} from '../data/storeData.js';
+import {categories} from '../data/storeData.js';
 import {useCart} from '../context/CartContext.jsx';
+import useProducts from '../hooks/useProducts.js';
+import Notice from '../components/ui/Notice.jsx';
 import ProductSection from '../components/product/ProductSection.jsx';
 import Input from '../components/ui/Input.jsx';
 import Select from '../components/ui/Select.jsx';
@@ -17,16 +19,11 @@ export default function ShopPage(){
  const [category,setCategory]=useState(params.get('category')||'همه');
  const [sort,setSort]=useState('featured');
  useEffect(()=>{setQuery(params.get('q')||'');setCategory(params.get('category')||'همه')},[params]);
+ const {products,isLoading,error}=useProducts({query,sort:sort==='price-asc'?'price_asc':sort==='price-desc'?'price_desc':'newest'});
  const [favorites,setFavorites]=useState(()=>new Set());
  const {count,addToCart}=useCart();
  usePageMeta('فروشگاه طلا و جواهر روژین','مشاهده و جست‌وجو در محصولات فروشگاه جواهرات روژین.');
- const filtered=useMemo(()=>{
-  const q=query.trim().toLocaleLowerCase('fa');
-  const result=allProducts.filter(p=>(category==='همه'||p.category===category)&&(!q||`${p.name} ${p.category} ${p.id}`.toLocaleLowerCase('fa').includes(q)));
-  if(sort==='price-asc')result.sort((a,b)=>a.numericPrice-b.numericPrice);
-  if(sort==='price-desc')result.sort((a,b)=>b.numericPrice-a.numericPrice);
-  return result;
- },[query,category,sort]);
+ const filtered=useMemo(()=>products.filter(p=>category==='همه'||p.category===category),[products,category]);
  const toggleFavorite=id=>setFavorites(current=>{const next=new Set(current);next.has(id)?next.delete(id):next.add(id);return next});
  const updateQuery=value=>{setQuery(value);const next=new URLSearchParams(params);value?next.set('q',value):next.delete('q');setParams(next,{replace:true})};
  const chooseCategory=value=>{setCategory(value);const next=new URLSearchParams(params);value==='همه'?next.delete('category'):next.set('category',value);setParams(next,{replace:true})};
@@ -43,7 +40,8 @@ export default function ShopPage(){
    <div className="shop-categories" aria-label="دسته‌بندی محصولات">
     {['همه',...categories.map(item=>item.title)].map(item=><Button key={item} variant={category===item?'primary':'secondary'} type="button" aria-pressed={category===item} onClick={()=>chooseCategory(item)}>{item}</Button>)}
    </div>
-   {filtered.length?<ProductSection id="shop-products" title="محصولات" description="برای مشاهده اطلاعات هر محصول وارد صفحه آن شوید." products={filtered} favorites={favorites} onFavorite={toggleFavorite} onAdd={addToCart}/>:<div className="shop-empty"><h2>محصولی پیدا نشد</h2><p>عبارت جست‌وجو یا دسته‌بندی انتخاب‌شده را تغییر دهید.</p><Button variant="secondary" onClick={()=>{setQuery('');setCategory('همه');setParams({})}}>پاک کردن فیلترها</Button></div>}
+   {error&&<Notice variant="error" title="بارگذاری محصولات ناموفق بود">{error} آدرس API را بررسی کنید یا با مدیر سایت تماس بگیرید.</Notice>}
+   {isLoading?<Notice title="در حال دریافت محصولات">کمی صبر کنید…</Notice>:filtered.length?<ProductSection id="shop-products" title="محصولات" description="برای مشاهده اطلاعات هر محصول وارد صفحه آن شوید." products={filtered} favorites={favorites} onFavorite={toggleFavorite} onAdd={addToCart}/>:!error?<div className="shop-empty"><h2>محصولی پیدا نشد</h2><p>عبارت جست‌وجو یا دسته‌بندی انتخاب‌شده را تغییر دهید.</p><Button variant="secondary" onClick={()=>{setQuery('');setCategory('همه');setParams({})}}>پاک کردن فیلترها</Button></div>:null}
   </main>
   <SiteFooter/>
  </div>;
