@@ -7,7 +7,15 @@ $cacheTtl = $key !== '' ? 300 : 3600;
 $cacheFile = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'rozhin-gold-price-' . substr(hash('sha256', setting('ROZHIN_DB_NAME') . '|' . setting('ROZHIN_PUBLIC_URL')), 0, 20) . '.json';
 if (is_file($cacheFile) && (time() - (int)filemtime($cacheFile)) < $cacheTtl) {
     $cached = json_decode((string)@file_get_contents($cacheFile), true);
-    if (is_array($cached) && isset($cached['data']['price_irr'], $cached['data']['updated_at'])) {
+    $cachedUpdatedAt = is_array($cached) ? strtotime((string)($cached['data']['updated_at'] ?? '')) : false;
+    $cachedAge = $cachedUpdatedAt === false ? null : time() - $cachedUpdatedAt;
+    if (is_array($cached) &&
+        isset($cached['data']['price_irr']) &&
+        is_numeric($cached['data']['price_irr']) &&
+        (int)$cached['data']['price_irr'] > 0 &&
+        $cachedAge !== null &&
+        $cachedAge <= 1800 &&
+        $cachedAge >= -300) {
         respond($cached);
     }
 }
