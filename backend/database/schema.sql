@@ -108,6 +108,7 @@ CREATE TABLE IF NOT EXISTS shipping_methods (
 CREATE TABLE IF NOT EXISTS orders (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, user_id BIGINT UNSIGNED NOT NULL, address_id BIGINT UNSIGNED NULL,
  shipping_method_id BIGINT UNSIGNED NULL, shipping_method_name VARCHAR(160) NULL,
+ shipping_tracking_code VARCHAR(100) NULL, shipped_at DATETIME NULL, delivered_at DATETIME NULL,
  order_number VARCHAR(40) NOT NULL, receiver_name VARCHAR(180) NOT NULL, receiver_phone VARCHAR(30) NOT NULL,
  shipping_address TEXT NOT NULL, postal_code VARCHAR(20) NULL, subtotal_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
  shipping_cost_irr BIGINT UNSIGNED NOT NULL DEFAULT 0, discount_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
