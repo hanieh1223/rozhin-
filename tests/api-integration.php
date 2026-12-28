@@ -474,6 +474,19 @@ try {
         }
     }
     expect(is_array($testOrder) && count($testOrder['items'] ?? []) === 1, 'Admin order API did not include order line items.');
+    $paidAdminOrder = null;
+    foreach ($adminOrders['data'] ?? [] as $row) {
+        if ((int) $row['id'] === $paymentOrderId) {
+            $paidAdminOrder = $row;
+            break;
+        }
+    }
+    expect(
+        is_array($paidAdminOrder) &&
+        ($paidAdminOrder['last_payment']['status'] ?? '') === 'successful' &&
+        !empty($paidAdminOrder['shipping_tracking_code']),
+        'Admin order list did not expose the latest successful payment and shipment tracking.'
+    );
 
     [$status, $customers] = api('/admin/customers.php', 'GET', null, null, $adminCookies);
     expect($status === 200, 'Admin customers API failed.');
