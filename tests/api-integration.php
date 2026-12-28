@@ -383,6 +383,16 @@ try {
     $deliveredAt = $db->prepare('SELECT delivered_at FROM orders WHERE id = :id');
     $deliveredAt->execute(['id' => $paymentOrderId]);
     expect(!empty($deliveredAt->fetchColumn()), 'Completed order did not persist its delivery timestamp.');
+    [$cancelCompletedStatus] = api('/admin/orders.php', 'POST', [
+        'id' => $paymentOrderId,
+        'status' => 'cancelled',
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    $completedStatus = $db->prepare('SELECT status FROM orders WHERE id = :id');
+    $completedStatus->execute(['id' => $paymentOrderId]);
+    expect(
+        $cancelCompletedStatus === 409 && $completedStatus->fetchColumn() === 'completed',
+        'A completed paid order must not be cancelled through the ordinary status endpoint.'
+    );
 
     [$status, $customerOrderRows] = api('/customer/orders.php', 'GET', null, null, $customerCookies);
     $customerTrackedOrder = null;
