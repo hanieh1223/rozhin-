@@ -22,6 +22,7 @@ import AdminCategoriesPage from './pages/AdminCategoriesPage.jsx';
 import AdminOrdersPage from './pages/AdminOrdersPage.jsx';
 import AdminCustomersPage from './pages/AdminCustomersPage.jsx';
 import AdminInventoryPage from './pages/AdminInventoryPage.jsx';
+import AdminCommerceSettingsPage from './pages/AdminCommerceSettingsPage.jsx';
 
 function AppRoutes() {
   return (
@@ -43,6 +44,7 @@ function AppRoutes() {
       <Route path="/admin/orders" element={<AdminOrdersPage/>}/>
       <Route path="/admin/customers" element={<AdminCustomersPage/>}/>
       <Route path="/admin/inventory" element={<AdminInventoryPage/>}/>
+      <Route path="/admin/commerce-settings" element={<AdminCommerceSettingsPage/>}/>
 
       <Route path="/loading" element={<LoadingPage/>}/>
 
