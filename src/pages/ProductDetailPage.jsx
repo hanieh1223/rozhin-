@@ -24,7 +24,7 @@ export default function ProductDetailPage(){
   <main className="product-detail page-container">
    <nav className="breadcrumbs" aria-label="مسیر صفحه"><Link to="/">صفحه اصلی</Link><span>/</span><Link to="/shop">فروشگاه</Link><span>/</span><span>{product.name}</span></nav>
    <div className="product-detail__layout">
-    <div className="product-detail__image"><img src={product.image} alt={product.name}/></div>
+    <div className="product-detail__image"><img src={product.image} alt={product.name} decoding="async" fetchPriority="high"/></div>
     <section className="product-detail__info">
      <p className="eyebrow">{product.category}</p>
      <h1>{product.name}</h1>
