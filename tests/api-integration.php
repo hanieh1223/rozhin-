@@ -377,6 +377,9 @@ try {
     [$status, $createdProduct] = api('/admin/products.php', 'POST', $managedProduct, $adminLogin['csrf_token'] ?? null, $adminCookies);
     expect($status === 201 && !empty($createdProduct['id']), 'Admin product creation API failed.');
     $managedProductId = (int) $createdProduct['id'];
+    $calculatedPrice = $db->prepare('SELECT price_irr FROM products WHERE id = :id');
+    $calculatedPrice->execute(['id' => $managedProductId]);
+    expect((int) $calculatedPrice->fetchColumn() === 100986000, 'Educational gold pricing formula did not persist the expected rounded price.');
     $managedProduct['id'] = $managedProductId;
     $managedProduct['stock_quantity'] = 6;
     [$status, $updatedProduct] = api('/admin/products.php', 'POST', $managedProduct, $adminLogin['csrf_token'] ?? null, $adminCookies);
