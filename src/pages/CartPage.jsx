@@ -14,7 +14,7 @@ export default function CartPage(){
  usePageMeta('سبد خرید | جواهرات روژین','مرور محصولات انتخاب‌شده در سبد خرید فروشگاه روژین.');
  return <div className="store-page" dir="rtl">
   <HomeHeader cartCount={count}/>
-  <main className="cart-page page-container">
+  <main id="main-content" className="cart-page page-container">
    <nav className="breadcrumbs" aria-label="مسیر صفحه"><Link to="/">صفحه اصلی</Link><span>/</span><span>سبد خرید</span></nav>
    <header className="cart-page__header"><div><p className="eyebrow">خرید شما</p><h1>سبد خرید</h1></div><span>{count} عدد محصول</span></header>
    {!items.length?<section className="cart-empty"><div aria-hidden="true" className="cart-empty__icon">◇</div><h2>سبد خرید شما خالی است</h2><p>می‌توانید محصولات فروشگاه را مشاهده و به سبد اضافه کنید.</p><Link className="ui-button ui-button--primary" to="/shop">مشاهده فروشگاه</Link></section>:
