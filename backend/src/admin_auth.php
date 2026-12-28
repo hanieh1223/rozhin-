@@ -60,10 +60,23 @@ function currentAdmin(): ?array
     if (empty($_SESSION['admin_id'])) {
         return null;
     }
+
+    $statement = database()->prepare(
+        "SELECT id, full_name, phone FROM users
+         WHERE id = :id AND role = 'admin' AND is_active = 1 LIMIT 1"
+    );
+    $statement->execute(['id' => (int) $_SESSION['admin_id']]);
+    $admin = $statement->fetch();
+    if (!$admin) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+        return null;
+    }
+
     return [
-        'id' => (int) $_SESSION['admin_id'],
-        'name' => (string) $_SESSION['admin_name'],
-        'phone' => (string) $_SESSION['admin_phone'],
+        'id' => (int) $admin['id'],
+        'name' => (string) $admin['full_name'],
+        'phone' => (string) $admin['phone'],
     ];
 }
 
