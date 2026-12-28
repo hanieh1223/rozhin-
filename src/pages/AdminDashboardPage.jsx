@@ -45,6 +45,14 @@ export default function AdminDashboardPage() {
   }
 
   if (loading) return <main className="admin-loading" dir="rtl">در حال بررسی دسترسی مدیر...</main>;
+  if (!admin) {
+    return (
+      <main className="admin-loading" dir="rtl">
+        <p role="alert">{error || 'برای مشاهده پنل ابتدا وارد شوید.'}</p>
+        <Link to="/admin/login">رفتن به صفحه ورود مدیر</Link>
+      </main>
+    );
+  }
 
   return (
     <main className="admin-layout" dir="rtl">
