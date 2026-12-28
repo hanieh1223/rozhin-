@@ -98,6 +98,8 @@ try {
 
     [$status, $categories] = api('/categories.php', 'GET', null, null, $customerCookies);
     expect($status === 200 && count($categories['data'] ?? []) >= 5, 'Public categories API failed.');
+    [$status, $shippingOptions] = api('/shipping-methods.php', 'GET', null, null, $customerCookies);
+    expect($status === 200 && count($shippingOptions['data'] ?? []) >= 2 && !empty($shippingOptions['demo']), 'Public demo shipping methods API failed.');
     [$status, $products] = api('/products.php', 'GET', null, null, $customerCookies);
     $publicProduct = null;
     foreach ($products['data'] ?? [] as $row) {
