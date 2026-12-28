@@ -163,8 +163,9 @@ export default function AdminOrdersPage() {
                   <th scope="col">اقلام سفارش</th>
                   <th scope="col">مشتری و نشانی ارسال</th>
                   <th scope="col">مبلغ کل (ریال)</th>
+                  <th scope="col">آخرین پرداخت</th>
                   <th scope="col">تاریخ</th>
-                  <th scope="col">مهلت پرداخت</th>
+                  <th scope="col">رهگیری / مهلت</th>
                   <th scope="col">وضعیت</th>
                   <th scope="col">تغییر وضعیت</th>
                 </tr>
@@ -192,11 +193,25 @@ export default function AdminOrdersPage() {
                       <td>
                         <bdi>{new Intl.NumberFormat('fa-IR').format(Number(order.total_amount_irr) || 0)}</bdi>
                       </td>
+                      <td>
+                        {order.last_payment ? (
+                          <>
+                            <small>{({ successful: 'موفق', failed: 'ناموفق', pending: 'در انتظار', refunded: 'مسترد' })[order.last_payment.status] || order.last_payment.status}</small>
+                            <small><bdi>{order.last_payment.transaction_id || 'بدون شناسه تراکنش'}</bdi></small>
+                          </>
+                        ) : 'ثبت نشده'}
+                      </td>
                       <td><bdi>{new Date(order.created_at).toLocaleString('fa-IR')}</bdi></td>
                       <td>
-                        {order.status === 'awaiting_payment' && order.reservation_expires_at
-                          ? <bdi>{order.reservation_expires_at}</bdi>
-                          : '—'}
+                        {order.shipping_tracking_code ? (
+                          <>
+                            <small>کد رهگیری: <bdi>{order.shipping_tracking_code}</bdi></small>
+                            <small>ارسال: <bdi>{order.shipped_at || '—'}</bdi></small>
+                            {order.delivered_at && <small>تحویل: <bdi>{order.delivered_at}</bdi></small>}
+                          </>
+                        ) : order.status === 'awaiting_payment' && order.reservation_expires_at ? (
+                          <small>پایان رزرو: <bdi>{order.reservation_expires_at}</bdi></small>
+                        ) : 'هنوز ارسال نشده'}
                       </td>
                       <td>{STATUS_LABELS[order.status] || order.status}</td>
                       <td>
