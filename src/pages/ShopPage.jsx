@@ -11,6 +11,8 @@ import Button from '../components/ui/Button.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import {HomeHeader} from '../components/SiteHeader.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
+import GoldPriceTicker from '../components/store/GoldPriceTicker.jsx';
+import './gold-price-ticker.css';
 import './shop.css';
 export default function ShopPage(){
  const [params,setParams]=useSearchParams();
@@ -32,7 +34,7 @@ export default function ShopPage(){
   <a className="skip-link" href="#shop-main">رفتن به محتوای اصلی</a><HomeHeader cartCount={count}/>
   <main id="shop-main" className="shop-page page-container">
    <nav className="breadcrumbs" aria-label="مسیر صفحه"><Link to="/">صفحه اصلی</Link><span aria-hidden="true">/</span><span>فروشگاه</span></nav>
-   <header className="shop-page__header"><div><p className="eyebrow">مجموعه روژین</p><h1>فروشگاه طلا و جواهر</h1><p>محصول موردنظرتان را از میان مجموعه موجود پیدا کنید.</p></div><span className="shop-page__count">{products.length} محصول</span></header>
+   <GoldPriceTicker/><header className="shop-page__header"><div><p className="eyebrow">مجموعه روژین</p><h1>فروشگاه طلا و جواهر</h1><p>محصول موردنظرتان را از میان مجموعه موجود پیدا کنید.</p></div><span className="shop-page__count">{products.length} محصول</span></header>
    <section className="shop-toolbar" aria-label="فیلتر محصولات">
     <div className="shop-toolbar__search"><label htmlFor="shop-search">جست‌وجوی محصول</label><Input id="shop-search" type="search" value={query} onChange={e=>updateQuery(e.target.value)} placeholder="نام، دسته یا کد محصول"/></div>
     <div className="shop-toolbar__sort"><label htmlFor="shop-sort">مرتب‌سازی</label><Select id="shop-sort" value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">پیش‌فرض</option><option value="price-asc">ارزان‌ترین</option><option value="price-desc">گران‌ترین</option></Select></div>
