@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../../src/admin_auth.php';
+require_once __DIR__ . '/../../../src/order_reservations.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if (!in_array($method, ['GET', 'POST'], true)) {
@@ -11,6 +12,12 @@ if (!in_array($method, ['GET', 'POST'], true)) {
 
 requireAdmin();
 $db = database();
+try {
+    expireUnpaidOrders($db);
+} catch (Throwable $error) {
+    error_log((string) $error);
+    respond(['error' => 'بررسی مهلت سفارش‌های پرداخت‌نشده انجام نشد.'], 503);
+}
 
 if ($method === 'GET') {
     try {
@@ -18,7 +25,7 @@ if ($method === 'GET') {
             "SELECT o.id, o.order_number, o.user_id, o.receiver_name, o.receiver_phone,
                     o.shipping_address, o.postal_code, o.subtotal_irr, o.shipping_cost_irr,
                     o.discount_irr, o.tax_irr, o.total_amount_irr, o.status, o.notes,
-                    o.created_at, u.full_name AS customer_name, u.email AS customer_email
+                    o.reservation_expires_at, o.created_at, u.full_name AS customer_name, u.email AS customer_email
              FROM orders o
              INNER JOIN users u ON u.id = o.user_id
              ORDER BY o.created_at DESC, o.id DESC"
@@ -38,7 +45,7 @@ if (!is_array($payload)) {
 
 $id = filter_var($payload['id'] ?? null, FILTER_VALIDATE_INT);
 $status = (string) ($payload['status'] ?? '');
-$allowed = ['pending', 'awaiting_payment', 'paid', 'processing', 'shipped', 'completed', 'cancelled', 'refunded'];
+$allowed = ['pending', 'awaiting_payment', 'paid', 'processing', 'shipped', 'completed', 'cancelled'];
 if (!$id || $id < 1 || !in_array($status, $allowed, true)) {
     respond(['error' => 'شناسه یا وضعیت سفارش معتبر نیست.'], 422);
 }
@@ -46,7 +53,7 @@ if (!$id || $id < 1 || !in_array($status, $allowed, true)) {
 try {
     $db->beginTransaction();
 
-    $lockOrder = $db->prepare('SELECT id, order_number, status FROM orders WHERE id = :id FOR UPDATE');
+    $lockOrder = $db->prepare('SELECT id, order_number, status, reservation_expires_at FROM orders WHERE id = :id FOR UPDATE');
     $lockOrder->execute(['id' => $id]);
     $order = $lockOrder->fetch();
     if (!$order) {
@@ -63,11 +70,19 @@ try {
         throw new DomainException('سفارش لغوشده یا مستردشده قابل تغییر نیست.');
     }
 
-    if ($status === 'cancelled') {
-        if (!in_array($currentStatus, ['pending', 'awaiting_payment'], true)) {
-            throw new DomainException('لغو سفارش پس از ثبت پرداخت نیازمند فرایند بازپرداخت و بررسی موجودی است.');
-        }
+    $transitions = [
+        'pending' => ['cancelled'],
+        'awaiting_payment' => ['cancelled'],
+        'paid' => ['processing'],
+        'processing' => ['shipped'],
+        'shipped' => ['completed'],
+        'completed' => [],
+    ];
+    if (!in_array($status, $transitions[$currentStatus] ?? [], true)) {
+        throw new DomainException('تغییر وضعیت انتخاب‌شده با مرحله فعلی سفارش سازگار نیست.');
+    }
 
+    if ($status === 'cancelled' && $currentStatus === 'awaiting_payment') {
         $items = $db->prepare(
             'SELECT product_id, SUM(quantity) AS quantity
              FROM order_items WHERE order_id = :order_id AND product_id IS NOT NULL
