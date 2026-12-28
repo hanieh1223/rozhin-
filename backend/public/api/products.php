@@ -8,7 +8,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 }
 
 try {
-    $conditions = ['p.is_active = 1'];
+    $conditions = ['p.is_active = 1', 'c.is_active = 1'];
     $parameters = [];
 
     $query = trim((string) ($_GET['q'] ?? ''));
