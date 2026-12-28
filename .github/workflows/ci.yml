@@ -110,3 +110,4 @@ jobs:
           test -s backend/public/uploads/products/.htaccess
           grep -Fq 'Options -Indexes -ExecCGI' backend/public/uploads/products/.htaccess
           grep -Fq 'Require all denied' backend/public/uploads/products/.htaccess
+          grep -Fq '|phtml|phar|cgi|pl|py|sh|shtml' backend/public/uploads/products/.htaccess
