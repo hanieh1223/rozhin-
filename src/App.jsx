@@ -5,8 +5,12 @@ import HomePage from './pages/HomePage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import LoadingPage from './pages/LoadingPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
-export default function App(){return <BrowserRouter><ErrorBoundary><Routes>
- <Route path="/" element={<HomePage/>}/><Route path="/about" element={<AboutPage/>}/><Route path="/loading" element={<LoadingPage/>}/>
+import ShopPage from './pages/ShopPage.jsx';
+import ProductDetailPage from './pages/ProductDetailPage.jsx';
+import CartPage from './pages/CartPage.jsx';
+import {CartProvider} from './context/CartContext.jsx';
+export default function App(){return <CartProvider><BrowserRouter><ErrorBoundary><Routes>
+ <Route path="/" element={<HomePage/>}/><Route path="/about" element={<AboutPage/>}/><Route path="/shop" element={<ShopPage/>}/><Route path="/product/:productId" element={<ProductDetailPage/>}/><Route path="/cart" element={<CartPage/>}/> <Route path="/loading" element={<LoadingPage/>}/>
  <Route path="/index.html" element={<Navigate to="/" replace/>}/><Route path="/rozhin.html" element={<Navigate to="/" replace/>}/><Route path="/form.html" element={<Navigate to="/about" replace/>}/><Route path="/about.html" element={<Navigate to="/about" replace/>}/><Route path="/lod/load.html" element={<Navigate to="/loading" replace/>}/>
  <Route path="*" element={<NotFoundPage/>}/>
- </Routes></ErrorBoundary></BrowserRouter>}
+ </Routes></ErrorBoundary></BrowserRouter></CartProvider>}
