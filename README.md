@@ -44,6 +44,10 @@ backend/
 - `/admin/products` مدیریت محصولات
 - `/admin/categories` مدیریت دسته‌بندی‌ها
 - `/admin/orders` مدیریت سفارش‌ها
+- `/admin/customers` مدیریت مشتریان
+- `/account` ورود و ثبت‌نام مشتری
+- `/account/orders` تاریخچه سفارش‌های مشتری
+- `/checkout` ثبت سفارش و نشانی ارسال
 - `/about` درباره روژین
 
 ## وضعیت فعلی فروشگاه
