@@ -6,10 +6,17 @@ export default function GoldPriceTicker(){
  const [error,setError]=useState('');
  useEffect(()=>{
   let active=true;
-  getGoldMarketPrice()
-   .then(result=>{if(active){setData(result);setError('')}})
-   .catch(requestError=>{if(active)setError(requestError.message)});
-  return()=>{active=false};
+  let controller=null;
+  const load=()=>{
+   controller?.abort();
+   controller=new AbortController();
+   getGoldMarketPrice({signal:controller.signal})
+    .then(result=>{if(active){setData(result);setError('')}})
+    .catch(requestError=>{if(active&&requestError.name!=='AbortError'){setData(null);setError(requestError.message)}});
+  };
+  load();
+  const interval=window.setInterval(load,300000);
+  return()=>{active=false;window.clearInterval(interval);controller?.abort()};
  },[]);
  return <section className="gold-price-ticker" aria-label="نرخ بازار طلا">
   <div>
