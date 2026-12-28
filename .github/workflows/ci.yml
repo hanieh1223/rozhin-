@@ -108,6 +108,9 @@ jobs:
           test -s dist/robots.txt
           grep -Fq 'Disallow: /admin/' dist/robots.txt
           grep -Fq 'Disallow: /checkout' dist/robots.txt
+          grep -Fq "robots: 'noindex,nofollow'" src/pages/CartPage.jsx
+          grep -Fq "robots: 'noindex,nofollow'" src/pages/NotFoundPage.jsx
+          grep -Fq "robots: product ? 'index,follow' : 'noindex,nofollow'" src/pages/ProductDetailPage.jsx
           grep -Fq 'RewriteEngine On' dist/.htaccess
           grep -Fq 'RewriteRule ^ index.html [L]' dist/.htaccess
           test -s backend/public/uploads/products/.htaccess
