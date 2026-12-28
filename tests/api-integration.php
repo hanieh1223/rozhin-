@@ -243,6 +243,10 @@ try {
         'status' => 'active',
         'is_featured' => false,
     ];
+    $zeroPriceProduct = $managedProduct;
+    $zeroPriceProduct['price_irr'] = 0;
+    [$status] = api('/admin/products.php', 'POST', $zeroPriceProduct, $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 422, 'Admin API allowed an active product with a zero sale price.');
     [$status, $createdProduct] = api('/admin/products.php', 'POST', $managedProduct, $adminLogin['csrf_token'] ?? null, $adminCookies);
     expect($status === 201 && !empty($createdProduct['id']), 'Admin product creation API failed.');
     $managedProductId = (int) $createdProduct['id'];
