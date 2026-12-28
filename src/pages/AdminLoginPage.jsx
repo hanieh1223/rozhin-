@@ -6,7 +6,10 @@ import { getAdminSession, loginAdmin } from '../services/adminService.js';
 import './admin.css';
 import usePageMeta from '../hooks/usePageMeta.js';
 
-export default function AdminLoginPage() {usePageMeta('ورود مدیر | روژین','ورود امن به پنل مدیریت فروشگاه روژین.',{robots:'noindex,nofollow'});
+export default function AdminLoginPage() {
+  usePageMeta('ورود مدیر | روژین', 'ورود امن به پنل مدیریت فروشگاه روژین.', {
+    robots: 'noindex,nofollow',
+  });
   const navigate = useNavigate();
   const [csrfToken, setCsrfToken] = useState('');
   const [identifier, setIdentifier] = useState('');
