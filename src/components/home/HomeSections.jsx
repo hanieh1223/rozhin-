@@ -10,7 +10,7 @@ export function HeroCarousel(){
  useEffect(()=>{if(paused||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return undefined;const id=window.setInterval(()=>setActive(v=>(v+1)%slides.length),5000);return()=>window.clearInterval(id)},[paused]);
  const move=step=>setActive(v=>(v+step+slides.length)%slides.length);
  return <section className="hero-carousel" aria-label="تصاویر منتخب روژین" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocus={()=>setPaused(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setPaused(false)}}>
-  <div>{slides.map((slide,i)=><div key={slide.src} hidden={i!==active}><img src={slide.src} alt={slide.alt} fetchPriority={i===0?'high':'auto'}/></div>)}</div>
+  <div>{slides.map((slide,i)=><div key={slide.src} hidden={i!==active}><img src={slide.src} alt={slide.alt} loading={i===0?'eager':'lazy'} decoding="async" fetchPriority={i===0?'high':'auto'}/></div>)}</div>
   <IconButton variant="secondary" type="button" className="hero-carousel__arrow hero-carousel__arrow--previous" onClick={()=>move(-1)} aria-label="تصویر قبلی">›</IconButton>
   <IconButton type="button" className="hero-carousel__arrow hero-carousel__arrow--next" onClick={()=>move(1)} aria-label="تصویر بعدی">‹</IconButton>
   <div className="hero-carousel__dots" role="group" aria-label="انتخاب تصویر">{slides.map((s,i)=><Button variant="ghost" type="button" key={s.src} className={`hero-carousel__dot ${i===active?'is-active':''}`} aria-label={`نمایش تصویر ${i+1}`} aria-pressed={i===active} onClick={()=>setActive(i)}/>)}</div>
