@@ -25,10 +25,32 @@ if ($method === 'GET') {
         $statement = $db->prepare(
             'SELECT id, order_number, total_amount_irr, status, reservation_expires_at,
                     shipping_method_name, shipping_tracking_code, shipped_at, delivered_at, created_at
-             FROM orders WHERE user_id = :user_id ORDER BY id DESC'
+             FROM orders WHERE user_id = :user_id ORDER BY id DESC LIMIT 50'
         );
         $statement->execute(['user_id' => $customer['id']]);
-        respond(['data' => $statement->fetchAll()]);
+        $orders = $statement->fetchAll();
+
+        if ($orders) {
+            $orderIds = array_map('intval', array_column($orders, 'id'));
+            $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+            $itemsQuery = $db->prepare(
+                "SELECT order_id, product_name, sku, quantity, unit_price_irr, total_price_irr
+                 FROM order_items
+                 WHERE order_id IN ({$placeholders})
+                 ORDER BY order_id DESC, id ASC"
+            );
+            $itemsQuery->execute($orderIds);
+            $itemsByOrder = [];
+            foreach ($itemsQuery->fetchAll() as $item) {
+                $itemsByOrder[(int) $item['order_id']][] = $item;
+            }
+            foreach ($orders as &$order) {
+                $order['items'] = $itemsByOrder[(int) $order['id']] ?? [];
+            }
+            unset($order);
+        }
+
+        respond(['data' => $orders]);
     } catch (Throwable $error) {
         error_log((string) $error);
         respond(['error' => 'دریافت سفارش‌ها ناموفق بود.'], 500);
