@@ -68,6 +68,7 @@ export default function AdminDashboardPage() {usePageMeta('مدیریت فروش
           <Link to="/admin/categories">دسته‌بندی‌ها</Link>
           <Link to="/admin/orders">سفارش‌ها</Link>
           <Link to="/admin/customers">مشتریان</Link>
+          <Link to="/admin/inventory">گردش موجودی</Link>
         </nav>
         <Link className="admin-sidebar__store" to="/shop">مشاهده فروشگاه</Link>
       </aside>
