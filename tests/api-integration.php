@@ -84,6 +84,18 @@ try {
     ]);
     $productId = (int) $db->lastInsertId();
 
+    [$status, $categories] = api('/categories.php', 'GET', null, null, $customerCookies);
+    expect($status === 200 && count($categories['data'] ?? []) >= 5, 'Public categories API failed.');
+    [$status, $products] = api('/products.php', 'GET', null, null, $customerCookies);
+    $publicProduct = null;
+    foreach ($products['data'] ?? [] as $row) {
+        if ((int) $row['id'] === $productId) {
+            $publicProduct = $row;
+            break;
+        }
+    }
+    expect($status === 200 && is_array($publicProduct) && (int) $publicProduct['price_irr'] === 1250000, 'Public product catalog API failed.');
+
     $adminInsert = $db->prepare(
         "INSERT INTO users (full_name, email, phone, password_hash, role, is_active)
          VALUES ('مدیر آزمون', :email, :phone, :password_hash, 'admin', 1)"
