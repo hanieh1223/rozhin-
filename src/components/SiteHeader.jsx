@@ -14,7 +14,7 @@ function HeaderContent({about=false,cartCount=0}){
   <div className="header-tools">
    <form className={`header-search ${searchOpen?'is-open':''}`} role="search" onSubmit={submitSearch}>
     {searchOpen&&<Input autoFocus type="search" aria-label="جست‌وجوی محصولات" placeholder="نام یا کد محصول..." value={search} onChange={e=>setSearch(e.target.value)}/>}
-    <IconButton type={searchOpen?'submit':'button'} aria-label={searchOpen?'جست‌وجو':'نمایش جست‌وجو'} onClick={()=>{if(!searchOpen)setSearchOpen(true)}}><svg aria-hidden="true" viewBox="0 0 256 256" width="24" height="24" fill="currentColor"><path d="M229.66 218.34 179.59 168.28a88.1 88.1 0 1 0-11.31 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32ZM40 112a72 72 0 1 1 72 72 72.08 72.08 0 0 1-72-72Z"/></svg></button>
+    <IconButton type={searchOpen?'submit':'button'} aria-label={searchOpen?'جست‌وجو':'نمایش جست‌وجو'} onClick={()=>{if(!searchOpen)setSearchOpen(true)}}><svg aria-hidden="true" viewBox="0 0 256 256" width="24" height="24" fill="currentColor"><path d="M229.66 218.34 179.59 168.28a88.1 88.1 0 1 0-11.31 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32ZM40 112a72 72 0 1 1 72 72 72.08 72.08 0 0 1-72-72Z"/></svg></IconButton>
    </form>
    {!about&&<Link to="/#products" className="header-cart" aria-label={`سبد خرید نمایشی، ${cartCount} محصول`}><CartIcon/>{cartCount>0&&<span className="header-cart__count">{cartCount}</span>}</Link>}
   </div>
