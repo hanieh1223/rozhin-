@@ -21,7 +21,7 @@ export default function ProductDetailPage(){
  if(!product)return <div dir="rtl" className="store-page"><HomeHeader cartCount={count}/><main className="product-not-found page-container"><h1>محصول پیدا نشد</h1><p>ممکن است این محصول حذف شده یا نشانی آن نادرست باشد.</p><Button onClick={()=>navigate(-1)} variant="secondary">بازگشت</Button> <Link to="/shop">مشاهده فروشگاه</Link></main><SiteFooter/></div>;
  return <div className="store-page" dir="rtl">
   <HomeHeader cartCount={count}/>
-  <main className="product-detail page-container">
+  <main id="main-content" className="product-detail page-container">
    <nav className="breadcrumbs" aria-label="مسیر صفحه"><Link to="/">صفحه اصلی</Link><span>/</span><Link to="/shop">فروشگاه</Link><span>/</span><span>{product.name}</span></nav>
    <div className="product-detail__layout">
     <div className="product-detail__image"><img src={product.image} alt={product.name} decoding="async" fetchPriority="high"/></div>
