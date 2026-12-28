@@ -38,8 +38,8 @@ if (strlen($password) < 12 || strlen($password) > 4096 || $password !== $confirm
 
 try {
     $db = database();
-    $check = $db->prepare('SELECT id FROM users WHERE phone = :phone OR (:email <> "" AND email = :email) LIMIT 1');
-    $check->execute(['phone' => $phone, 'email' => $email]);
+    $check = $db->prepare('SELECT id FROM users WHERE phone = :phone OR (:email_check <> "" AND email = :email_value) LIMIT 1');
+    $check->execute(['phone' => $phone, 'email_check' => $email, 'email_value' => $email]);
     if ($check->fetch()) {
         fwrite(STDERR, "An account with this phone or email already exists.\n");
         exit(1);
