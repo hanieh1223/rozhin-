@@ -40,17 +40,22 @@ jobs:
           mysql -h 127.0.0.1 -uroot -e "CREATE DATABASE roz_hin_fresh CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE DATABASE roz_hin_upgrade CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
           mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/schema.sql
           mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/seed_categories.sql
+          mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/seed_demo_commerce.sql
+          mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/seed_demo_products.sql
           mysql -h 127.0.0.1 -uroot roz_hin_upgrade < tests/legacy-schema.sql
           mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_expand_store_schema.sql
           mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_add_product_featured_flag.sql
+          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_demo_commerce.sql
           mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/schema.sql
           mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/seed_categories.sql
+          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/seed_demo_commerce.sql
+          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/seed_demo_products.sql
           fresh_tables=$(mysql -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='roz_hin_fresh' AND table_type='BASE TABLE'")
           upgrade_tables=$(mysql -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='roz_hin_upgrade' AND table_type='BASE TABLE'")
           fresh_categories=$(mysql -h 127.0.0.1 -uroot roz_hin_fresh -Nse "SELECT COUNT(*) FROM categories")
           preserved_product=$(mysql -h 127.0.0.1 -uroot roz_hin_upgrade -Nse "SELECT COUNT(*) FROM products WHERE sku='LEG-001' AND status='active' AND is_featured=0 AND stock_quantity=3")
-          test "$fresh_tables" = "17"
-          test "$upgrade_tables" = "17"
+          test "$fresh_tables" = "19"
+          test "$upgrade_tables" = "19"
           test "$fresh_categories" = "5"
           test "$preserved_product" = "1"
       - name: Run PHP API integration checks
