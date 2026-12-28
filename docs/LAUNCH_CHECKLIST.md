@@ -29,7 +29,7 @@ This document separates implemented application behavior from configuration and 
 - Large product images are resized to a 1600px maximum edge and converted to WebP in the browser when supported; the server still validates MIME, dimensions, and file size.
 - Category deactivation is blocked while active products or active child categories remain; parent-cycle validation is enforced by the API.
 - The administrator can review the latest 200 inventory movements, including initial stock, adjustments, order reservations, and releases.
-- Administrator data screens provide a retry action when initial data loading fails; table actions meet the 44px minimum touch-target height.
+- All administrator data screens, including pricing and shipping settings, provide a retry action when initial data loading fails; table actions meet the 44px minimum touch-target height.
 - Order management supports combined status filtering and text search across order number, customer, phone, tracking code and purchased product names.
 - Administrator/customer session checks, CSRF protection, login rate limiting, upload validation, and baseline API security headers.
 - Gold-rate endpoint with clearly labeled database-backed demo rate by default and an optional Talasanj server proxy.
