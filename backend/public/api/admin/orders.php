@@ -82,6 +82,14 @@ try {
         throw new DomainException('تغییر وضعیت انتخاب‌شده با مرحله فعلی سفارش سازگار نیست.');
     }
 
+    if ($status === 'cancelled') {
+        $successfulPayment = $db->prepare("SELECT id FROM payments WHERE order_id = :id AND status = 'successful' LIMIT 1");
+        $successfulPayment->execute(['id' => $id]);
+        if ($successfulPayment->fetch()) {
+            throw new DomainException('این سفارش پرداخت موفق دارد؛ لغو آن فقط پس از پیاده‌سازی و ثبت بازپرداخت واقعی مجاز است.');
+        }
+    }
+
     if ($status === 'cancelled' && $currentStatus === 'awaiting_payment') {
         $items = $db->prepare(
             'SELECT product_id, SUM(quantity) AS quantity
