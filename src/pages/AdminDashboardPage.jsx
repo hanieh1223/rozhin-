@@ -81,7 +81,7 @@ export default function AdminDashboardPage() {usePageMeta('مدیریت فروش
         <section className="admin-welcome">
           <p className="admin-eyebrow">ROZHIN JEWELRY</p>
           <h2>به پنل مدیریت روژین خوش آمدید</h2>
-          <p>ورود مدیر با موفقیت انجام شده است. بخش‌های مدیریتی به‌ترتیب و با اتصال امن به پایگاه داده فعال می‌شوند.</p>
+          <p>مدیریت محصولات، دسته‌بندی‌ها، سفارش‌ها، مشتریان و گردش موجودی از این پنل در دسترس است.</p>
         </section>
         <section className="admin-overview-grid" aria-label="آمار فروشگاه">
           <article><span>محصولات فعال</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(overview.active_products) : '—'}</strong><small>محصولات قابل نمایش در فروشگاه</small></article>
