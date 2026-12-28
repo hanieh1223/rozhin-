@@ -41,7 +41,11 @@ if ($method === 'GET') {
          FROM payments WHERE order_id = :id ORDER BY id DESC LIMIT 1'
     );
     $paymentQuery->execute(['id' => $orderId]);
-    $order['last_payment'] = $paymentQuery->fetch() ?: null;
+    $lastPayment = $paymentQuery->fetch() ?: null;
+    if ($lastPayment && is_string($lastPayment['gateway_response'] ?? null)) {
+        $lastPayment['gateway_response'] = json_decode($lastPayment['gateway_response'], true);
+    }
+    $order['last_payment'] = $lastPayment;
     respond(['data' => $order, 'demo' => true]);
 }
 
