@@ -1,0 +1,58 @@
+import {allProducts} from '../data/storeData.js';
+import {formatPrice} from '../utils/price.js';
+
+const API_BASE_URL=(import.meta.env.VITE_API_BASE_URL||'').trim().replace(/\/$/,'');
+const DEMO_PRODUCTS=allProducts;
+
+function toToman(rialValue){
+ const rial=Number(rialValue);
+ if(!Number.isFinite(rial)||rial<0)return 0;
+ return Math.round(rial/10);
+}
+
+function normalizeProduct(raw){
+ const priceToman=toToman(raw.price_irr);
+ const image=raw.image_path||'/img/mahsoljpg.jpg';
+ return {
+  id:String(raw.slug||raw.sku||raw.id),
+  databaseId:raw.id,
+  sku:raw.sku||'',
+  name:raw.name||'محصول بدون نام',
+  description:raw.description||'',
+  price:formatPrice(priceToman),
+  numericPrice:priceToman,
+  image,
+  category:raw.category_name||'سایر',
+  categorySlug:raw.category_slug||'',
+  weightGram:raw.weight_gram===null?null:Number(raw.weight_gram),
+  karat:raw.karat===null?null:Number(raw.karat),
+  laborFeeRial:raw.labor_fee_irr===null?null:Number(raw.labor_fee_irr),
+  available:Boolean(Number(raw.is_available))
+ };
+}
+
+async function requestProducts(params={},signal){
+ const url=new URL(`${API_BASE_URL}/api/products.php`,window.location.origin);
+ Object.entries(params).forEach(([key,value])=>{if(value!==undefined&&value!==null&&value!=='')url.searchParams.set(key,value)});
+ const response=await fetch(url.toString(),{method:'GET',headers:{Accept:'application/json'},signal,credentials:'same-origin'});
+ const payload=await response.json().catch(()=>null);
+ if(!response.ok)throw new Error(payload?.error||'دریافت محصولات با خطا روبه‌رو شد.');
+ if(!Array.isArray(payload?.data))throw new Error('ساختار پاسخ سرور معتبر نیست.');
+ return payload.data.map(normalizeProduct);
+}
+
+export async function getProducts({query='',sort='newest'}={},signal){
+ if(!API_BASE_URL){
+  const products=[...DEMO_PRODUCTS];
+  const normalizedQuery=query.trim().toLocaleLowerCase('fa');
+  const filtered=products.filter(product=>!normalizedQuery||`${product.name} ${product.category} ${product.id}`.toLocaleLowerCase('fa').includes(normalizedQuery));
+  if(sort==='price_asc')filtered.sort((a,b)=>a.numericPrice-b.numericPrice);
+  if(sort==='price_desc')filtered.sort((a,b)=>b.numericPrice-a.numericPrice);
+  return filtered;
+ }
+ return requestProducts({q:query,sort},signal);
+}
+
+export function isProductApiConfigured(){
+ return Boolean(API_BASE_URL);
+}
