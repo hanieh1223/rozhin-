@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
-import { getAdminSession, logoutAdmin } from '../services/adminService.js';
+import { getAdminOverview, getAdminSession, logoutAdmin } from '../services/adminService.js';
 import './admin.css';
 
 export default function AdminDashboardPage() {
   const navigate = useNavigate();
   const [admin, setAdmin] = useState(null);
+  const [overview, setOverview] = useState(null);
   const [csrfToken, setCsrfToken] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -21,6 +22,7 @@ export default function AdminDashboardPage() {
         else {
           setAdmin(session.admin);
           setCsrfToken(session.csrf_token || '');
+          getAdminOverview().then((result) => { if (active) setOverview(result.data); }).catch((requestError) => { if (active) setError(requestError.message); });
         }
       })
       .catch((requestError) => {
@@ -79,10 +81,13 @@ export default function AdminDashboardPage() {
           <h2>به پنل مدیریت روژین خوش آمدید</h2>
           <p>ورود مدیر با موفقیت انجام شده است. بخش‌های مدیریتی به‌ترتیب و با اتصال امن به پایگاه داده فعال می‌شوند.</p>
         </section>
-        <section className="admin-overview-grid" aria-label="وضعیت بخش‌ها">
-          <article><span>اتصال پایگاه داده</span><strong>از طریق API</strong><small>وضعیت واقعی هنگام درخواست هر بخش بررسی می‌شود</small></article>
-          <article><span>مدیریت محصولات</span><strong>فعال</strong><small>ثبت، ویرایش، بایگانی و تصاویر</small></article>
-          <article><span>مدیریت سفارش‌ها</span><strong>نمایش و تغییر وضعیت</strong><small>تغییر وضعیت پرداخت‌شده نیازمند پرداخت موفق ثبت‌شده است</small></article>
+        <section className="admin-overview-grid" aria-label="آمار فروشگاه">
+          <article><span>محصولات فعال</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(overview.active_products) : '—'}</strong><small>محصولات قابل نمایش در فروشگاه</small></article>
+          <article><span>مشتریان</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(overview.customers) : '—'}</strong><small>حساب‌های ثبت‌شده</small></article>
+          <article><span>کل سفارش‌ها</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(overview.total_orders) : '—'}</strong><small>{overview ? new Intl.NumberFormat('fa-IR').format(overview.today_orders) + ' سفارش امروز' : 'در حال دریافت آمار'}</small></article>
+          <article><span>در انتظار پرداخت</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(overview.awaiting_payment) : '—'}</strong><small>رزروهای منتظر پرداخت</small></article>
+          <article><span>سفارش‌های پرداخت‌شده</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(overview.paid_orders) : '—'}</strong><small>دارای تراکنش موفق ثبت‌شده</small></article>
+          <article><span>مجموع پرداخت موفق</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(Math.round(overview.paid_revenue_irr / 10)) + ' تومان' : '—'}</strong><small>بر اساس رکوردهای پرداخت موفق</small></article>
         </section>
       </section>
     </main>
