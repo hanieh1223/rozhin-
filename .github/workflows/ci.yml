@@ -2,7 +2,7 @@ name: React build
 
 on:
   push:
-    branches: [main]
+    branches: [main, react-clean-architecture]
   pull_request:
     branches: [main]
 
