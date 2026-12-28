@@ -25,7 +25,8 @@ if ($method === 'GET') {
             "SELECT o.id, o.order_number, o.user_id, o.receiver_name, o.receiver_phone,
                     o.shipping_address, o.postal_code, o.subtotal_irr, o.shipping_cost_irr,
                     o.discount_irr, o.tax_irr, o.total_amount_irr, o.status, o.notes,
-                    o.reservation_expires_at, o.created_at, u.full_name AS customer_name, u.email AS customer_email
+                    o.reservation_expires_at, o.shipping_method_name, o.shipping_tracking_code, o.shipped_at, o.delivered_at,
+                    o.created_at, u.full_name AS customer_name, u.email AS customer_email
              FROM orders o
              INNER JOIN users u ON u.id = o.user_id
              ORDER BY o.created_at DESC, o.id DESC"
@@ -45,6 +46,25 @@ if ($method === 'GET') {
             }
             foreach ($rows as &$row) {
                 $row['items'] = $itemsByOrder[(int) $row['id']] ?? [];
+            }
+            unset($row);
+
+            $paymentsQuery = $db->prepare(
+                "SELECT order_id, payment_method, gateway_name, transaction_id, amount_irr,
+                        status, paid_at, created_at
+                 FROM payments WHERE order_id IN ({$placeholders})
+                 ORDER BY order_id DESC, id DESC"
+            );
+            $paymentsQuery->execute($orderIds);
+            $paymentsByOrder = [];
+            foreach ($paymentsQuery->fetchAll() as $payment) {
+                $paymentOrderId = (int) $payment['order_id'];
+                if (!isset($paymentsByOrder[$paymentOrderId])) {
+                    $paymentsByOrder[$paymentOrderId] = $payment;
+                }
+            }
+            foreach ($rows as &$row) {
+                $row['last_payment'] = $paymentsByOrder[(int) $row['id']] ?? null;
             }
             unset($row);
         }
@@ -145,8 +165,23 @@ try {
         }
     }
 
-    $update = $db->prepare('UPDATE orders SET status = :status WHERE id = :id');
-    $update->execute(['status' => $status, 'id' => $id]);
+    if ($status === 'shipped') {
+        $trackingCode = 'RZ' . date('ymd') . strtoupper(bin2hex(random_bytes(4)));
+        $update = $db->prepare(
+            'UPDATE orders SET status = :status, shipping_tracking_code = :tracking_code, shipped_at = NOW()
+             WHERE id = :id'
+        );
+        $update->execute(['status' => $status, 'tracking_code' => $trackingCode, 'id' => $id]);
+    } elseif ($status === 'completed') {
+        $update = $db->prepare(
+            'UPDATE orders SET status = :status, delivered_at = COALESCE(delivered_at, NOW())
+             WHERE id = :id'
+        );
+        $update->execute(['status' => $status, 'id' => $id]);
+    } else {
+        $update = $db->prepare('UPDATE orders SET status = :status WHERE id = :id');
+        $update->execute(['status' => $status, 'id' => $id]);
+    }
     $db->commit();
     respond(['success' => true]);
 } catch (DomainException $error) {
