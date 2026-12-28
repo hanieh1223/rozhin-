@@ -42,6 +42,7 @@ jobs:
           mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/seed_categories.sql
           mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/seed_demo_commerce.sql
           mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/seed_demo_products.sql
+          mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/seed_demo_products.sql
           mysql -h 127.0.0.1 -uroot roz_hin_upgrade < tests/legacy-schema.sql
           mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_expand_store_schema.sql
           mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_add_product_featured_flag.sql
@@ -53,10 +54,16 @@ jobs:
           fresh_tables=$(mysql -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='roz_hin_fresh' AND table_type='BASE TABLE'")
           upgrade_tables=$(mysql -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='roz_hin_upgrade' AND table_type='BASE TABLE'")
           fresh_categories=$(mysql -h 127.0.0.1 -uroot roz_hin_fresh -Nse "SELECT COUNT(*) FROM categories")
+          demo_products=$(mysql -h 127.0.0.1 -uroot roz_hin_fresh -Nse "SELECT COUNT(*) FROM products WHERE sku LIKE 'RZ-DEMO-%' AND status='active' AND is_active=1")
+          demo_movements=$(mysql -h 127.0.0.1 -uroot roz_hin_fresh -Nse "SELECT COUNT(*) FROM inventory_movements WHERE reference_type='demo_seed'")
+          demo_rate=$(mysql -h 127.0.0.1 -uroot roz_hin_fresh -Nse "SELECT setting_value FROM store_settings WHERE setting_key='gold_rate_18k_irr_per_gram'")
           preserved_product=$(mysql -h 127.0.0.1 -uroot roz_hin_upgrade -Nse "SELECT COUNT(*) FROM products WHERE sku='LEG-001' AND status='active' AND is_featured=0 AND stock_quantity=3")
           test "$fresh_tables" = "19"
           test "$upgrade_tables" = "19"
           test "$fresh_categories" = "5"
+          test "$demo_products" = "5"
+          test "$demo_movements" = "5"
+          test "$demo_rate" = "75000000"
           test "$preserved_product" = "1"
       - name: Run PHP API integration checks
         env:
