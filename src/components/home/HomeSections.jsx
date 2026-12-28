@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {slides,categories,services,articles} from '../../data/storeData.js';
+import {Link} from 'react-router-dom';
 import SectionHeading from '../SectionHeading.jsx';
 import Button from '../ui/Button.jsx';
 import IconButton from '../ui/IconButton.jsx';
@@ -15,6 +16,6 @@ export function HeroCarousel(){
   <Button type="button" variant="secondary" className="hero-carousel__pause" onClick={()=>setPaused(v=>!v)} aria-pressed={paused}>{paused?'ادامه نمایش':'توقف نمایش'}</Button>
  </section>;
 }
-export function CategoryGrid(){return <nav className="category-grid" aria-label="دسته‌بندی محصولات">{categories.map((c,i)=><a key={c.title} className={`category-tile category-tile--${i+1}`} href="#products" style={{backgroundImage:`linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.58)),url("${c.image}")`}}><span>{c.title}</span></a>)}</nav>}
+export function CategoryGrid(){return <nav className="category-grid" aria-label="دسته‌بندی محصولات">{categories.map((c,i)=><a key={c.title} className={`category-tile category-tile--${i+1}`} href={`/shop?category=${encodeURIComponent(c.title)}`} style={{backgroundImage:`linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.58)),url("${c.image}")`}}><span>{c.title}</span></a>)}</nav>}
 export function ServiceGrid(){return <section className="service-grid page-container" aria-label="خدمات روژین">{services.map(s=><article className="service-card" key={s.id}><span className="service-card__icon" aria-hidden="true">{s.icon}</span><h2>{s.title}</h2><p>{s.description}</p><a href="#contact">بیشتر بدانید <span aria-hidden="true">←</span></a></article>)}</section>}
 export function ArticleGrid(){return <section className="article-section page-container" id="articles" aria-labelledby="articles-heading"><SectionHeading id="articles-heading" title="اخبار و مقالات"/><div className="article-grid">{articles.map(a=><article className="article-card" key={a.id}><img src={a.image} alt={a.imageAlt} loading="lazy"/><div className="article-card__content"><h3>{a.title}</h3><p>{a.excerpt}</p><a href="#contact">ادامه مطلب</a></div></article>)}</div></section>}
