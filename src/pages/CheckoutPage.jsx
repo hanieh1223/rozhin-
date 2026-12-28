@@ -23,7 +23,7 @@ const EMPTY_ADDRESS = {
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
-  const { items, count, clearCart } = useCart();
+  const { items, count } = useCart();
   const [csrf, setCsrf] = useState('');
   const [shippingMethods, setShippingMethods] = useState([]);
   const [shippingMethodId, setShippingMethodId] = useState('');
@@ -72,7 +72,7 @@ export default function CheckoutPage() {
   const selectedShipping = shippingMethods.find((method) => String(method.id) === shippingMethodId);
   const estimatedShipping = selectedShipping
     ? selectedShipping.free_shipping_threshold_irr !== null &&
-      estimatedTotal >= Number(selectedShipping.free_shipping_threshold_irr)
+      estimatedTotal * 10 >= Number(selectedShipping.free_shipping_threshold_irr)
       ? 0
       : Number(selectedShipping.fee_irr) || 0
     : 0;
