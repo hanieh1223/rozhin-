@@ -183,6 +183,21 @@ try {
         'password' => 'AdminPassword123!',
     ], $adminSession['csrf_token'], $adminCookies);
     expect($status === 200 && !empty($adminLogin['authenticated']), 'Administrator login API failed.');
+    [$status, $logout] = api('/customer/logout.php', 'POST', null, $customerCsrf, $customerCookies);
+    expect($status === 200 && !empty($logout['success']), 'Customer logout API failed.');
+    [$status, $loggedOutSession] = api('/customer/session.php', 'GET', null, null, $customerCookies);
+    expect($status === 200 && empty($loggedOutSession['authenticated']), 'Customer logout did not invalidate the session.');
+    [$status, $newCustomerSession] = api('/customer/session.php', 'GET', null, null, $customerCookies);
+    expect($status === 200 && !empty($newCustomerSession['csrf_token']), 'Customer session could not be reinitialized after logout.');
+    [$status, $customerLogin] = api('/customer/login.php', 'POST', [
+        'phone' => '09120000000',
+        'password' => 'CustomerPassword123!',
+    ], $newCustomerSession['csrf_token'], $customerCookies);
+    expect($status === 200 && !empty($customerLogin['authenticated']), 'Customer could not log in again after logout.');
+    [$status, $sessionAfterLogin] = api('/customer/session.php', 'GET', null, null, $customerCookies);
+    expect($status === 200 && !empty($sessionAfterLogin['authenticated']), 'Customer session was not re-established after login.');
+    $customerCsrf = $sessionAfterLogin['csrf_token'];
+
     [$status] = api('/admin/products.php', 'POST', [], null, $adminCookies);
     expect($status === 419, 'Administrator product mutation accepted a request without a CSRF token.');
 
