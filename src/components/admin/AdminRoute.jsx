@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import Button from '../ui/Button.jsx';
 import { getAdminSession } from '../../services/adminService.js';
 
@@ -50,7 +50,7 @@ export default function AdminRoute() {
         }}>
           تلاش دوباره
         </Button>
-        <p><a href="/admin/login">رفتن به صفحه ورود مدیر</a></p>
+        <p><Link to="/admin/login">رفتن به صفحه ورود مدیر</Link></p>
       </main>
     );
   }
