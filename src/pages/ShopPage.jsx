@@ -26,7 +26,8 @@ export default function ShopPage(){
  useEffect(()=>{setParams(current=>{const next=new URLSearchParams(current);if(debouncedQuery)next.set('q',debouncedQuery);else next.delete('q');return next.toString()===current.toString()?current:next},{replace:true})},[debouncedQuery,setParams]);
  const apiSort=sort==='price-asc'?'price_asc':sort==='price-desc'?'price_desc':'featured';
  const {products,isLoading,error}=useProducts({query:debouncedQuery,sort:apiSort,category});
- const [favorites,setFavorites]=useState(()=>new Set());
+ const [favorites,setFavorites]=useState(()=>{try{const saved=JSON.parse(window.localStorage.getItem('rozhin-favorites')||'[]');return new Set(Array.isArray(saved)?saved.filter(id=>typeof id==='string'):[])}catch{return new Set()}});
+ useEffect(()=>{try{window.localStorage.setItem('rozhin-favorites',JSON.stringify([...favorites]))}catch{/* Favorites remain available in memory when storage is blocked. */}},[favorites]);
  const {count,addToCart}=useCart();
  usePageMeta('فروشگاه طلا و جواهر روژین','مشاهده و جست‌وجو در محصولات فروشگاه جواهرات روژین.');
  const toggleFavorite=id=>setFavorites(current=>{const next=new Set(current);next.has(id)?next.delete(id):next.add(id);return next});
