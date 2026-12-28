@@ -44,14 +44,12 @@ export default function AccountOrdersPage() {
     setLoading(true);
     setError('');
     try {
-      const [session, orderResponse] = await Promise.all([
-        getCustomerSession(),
-        getCustomerOrders(),
-      ]);
+      const session = await getCustomerSession();
       if (!session.authenticated) {
         navigate('/account', { replace: true });
         return;
       }
+      const orderResponse = await getCustomerOrders();
       setCustomer(session.customer);
       setCsrf(session.csrf_token || '');
       setOrders(Array.isArray(orderResponse.data) ? orderResponse.data : []);
