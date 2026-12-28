@@ -75,19 +75,27 @@ function calculateProductPrice(PDO $db, array $product, ?array $settings = null)
     $labor = (int) $laborValue;
     $rounding = (int) $roundingValue;
     $metalValue = $weight * $rate * ($karat / 18);
-    $profitValue = ($metalValue + $labor) * $profitPercent / 100;
-    $taxValue = ($labor + $profitValue) * $taxPercent / 100;
-    $rawTotal = $metalValue + $labor + $profitValue + $taxValue;
-
-    if (!is_finite($metalValue) || !is_finite($profitValue) ||
-        !is_finite($taxValue) || !is_finite($rawTotal) ||
-        $rawTotal < 1 || $rawTotal > PHP_INT_MAX) {
-        throw new DomainException('مبلغ محاسبه‌شده محصول معتبر یا قابل ذخیره نیست.');
+    if (!is_finite($metalValue) || $metalValue < 1 || $metalValue > PHP_INT_MAX) {
+        throw new DomainException('ارزش فلز محاسبه‌شده خارج از محدوده مجاز است.');
     }
-
     $metal = (int) round($metalValue);
+
+    $profitValue = ($metal + $labor) * $profitPercent / 100;
+    if (!is_finite($profitValue) || $profitValue < 0 || $profitValue > PHP_INT_MAX) {
+        throw new DomainException('سود محاسبه‌شده خارج از محدوده مجاز است.');
+    }
     $profit = (int) round($profitValue);
+
+    $taxValue = ($labor + $profit) * $taxPercent / 100;
+    if (!is_finite($taxValue) || $taxValue < 0 || $taxValue > PHP_INT_MAX) {
+        throw new DomainException('مالیات نمایشی محاسبه‌شده خارج از محدوده مجاز است.');
+    }
     $tax = (int) round($taxValue);
+
+    $rawTotal = (float) $metal + (float) $labor + (float) $profit + (float) $tax;
+    if (!is_finite($rawTotal) || $rawTotal < 1 || $rawTotal > PHP_INT_MAX) {
+        throw new DomainException('مبلغ نهایی محصول معتبر یا قابل ذخیره نیست.');
+    }
     $roundedTotal = round($rawTotal / $rounding) * $rounding;
     if (!is_finite($roundedTotal) || $roundedTotal < 1 || $roundedTotal > PHP_INT_MAX) {
         throw new DomainException('مبلغ نهایی پس از گرد کردن خارج از محدوده مجاز است.');
