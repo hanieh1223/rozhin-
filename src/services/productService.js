@@ -22,6 +22,7 @@ async function requestProducts(params={},signal){
 }
 export async function getProducts({query='',sort='newest',category=''}={},signal){
  if(!API_BASE_URL){
+  if(!import.meta.env.DEV)throw new Error('آدرس API در محیط انتشار تنظیم نشده است.');
   const normalizedQuery=query.trim().toLocaleLowerCase('fa');
   let filtered=DEMO_PRODUCTS.filter(product=>(!normalizedQuery||`${product.name} ${product.category} ${product.id}`.toLocaleLowerCase('fa').includes(normalizedQuery))&&(!category||product.category===(CATEGORY_NAMES[category]||category)));
   if(sort==='price_asc')filtered.sort((a,b)=>a.numericPrice-b.numericPrice);
