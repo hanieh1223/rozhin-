@@ -41,4 +41,4 @@ This document describes the shared UI primitives currently used by the React sto
 
 ## Important implementation boundary
 
-The current cart, favorites, product data, and registration form are still front-end/demo behavior. Shared UI components do not imply that checkout, account creation, inventory, or payments are connected to a PHP/MySQL backend.
+The cart is persisted in browser localStorage but is not synchronized to a customer account or database. Favorites are currently local page state and are not persisted. Product and category data use PHP APIs when `VITE_API_BASE_URL` is configured, with a local demo catalog fallback when it is empty. Customer registration, login, order creation, and order history use PHP APIs when configured. Checkout creates an unpaid order and reserves stock; it does not collect payment. Shared UI components do not imply that an external payment gateway or shipping provider is connected.
