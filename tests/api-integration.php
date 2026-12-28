@@ -66,6 +66,16 @@ function api(string $path, string $method, ?array $payload, ?string $csrf, strin
 try {
     [$status, $health] = api('/health.php', 'GET', null, null, $customerCookies);
     expect($status === 200 && ($health['database'] ?? '') === 'connected', 'Database health endpoint failed.');
+    [$status] = api('/customer/orders.php', 'GET', null, null, $customerCookies);
+    expect($status === 401, 'Customer order history was accessible without authentication.');
+    [$status] = api('/admin/overview.php', 'GET', null, null, $adminCookies);
+    expect($status === 401, 'Administrator overview was accessible without authentication.');
+    [$status] = api('/customer/register.php', 'POST', [
+        'full_name' => 'درخواست نامعتبر',
+        'phone' => '09121111111',
+        'password' => 'InvalidRequestPassword!',
+    ], null, $customerCookies);
+    expect($status === 419, 'Customer registration accepted a request without a CSRF token.');
 
     $categoryId = (int) $db->query('SELECT id FROM categories WHERE is_active = 1 ORDER BY id LIMIT 1')->fetchColumn();
     expect($categoryId > 0, 'No active category is available for API test.');
@@ -167,6 +177,8 @@ try {
         'password' => 'AdminPassword123!',
     ], $adminSession['csrf_token'], $adminCookies);
     expect($status === 200 && !empty($adminLogin['authenticated']), 'Administrator login API failed.');
+    [$status] = api('/admin/products.php', 'POST', [], null, $adminCookies);
+    expect($status === 419, 'Administrator product mutation accepted a request without a CSRF token.');
 
     [$status, $parentCategory] = api('/admin/categories.php', 'POST', [
         'name' => 'دسته والد آزمون',
