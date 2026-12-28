@@ -72,6 +72,10 @@ try {
     expect($status === 401, 'Administrator overview was accessible without authentication.');
     [$status] = api('/admin/inventory.php', 'GET', null, null, $adminCookies);
     expect($status === 401, 'Administrator inventory history was accessible without authentication.');
+    [$status] = api('/admin/commerce-settings.php', 'GET', null, null, $adminCookies);
+    expect($status === 401, 'Administrator commerce settings were accessible without authentication.');
+    [$status] = api('/admin/shipping-methods.php', 'GET', null, null, $adminCookies);
+    expect($status === 401, 'Administrator shipping management was accessible without authentication.');
     [$status] = api('/customer/register.php', 'POST', [
         'full_name' => 'درخواست نامعتبر',
         'phone' => '09121111111',
