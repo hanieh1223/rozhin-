@@ -1,0 +1,48 @@
+import React,{useMemo,useState} from 'react';
+import {Link,useSearchParams} from 'react-router-dom';
+import {allProducts,categories} from '../data/storeData.js';
+import {useCart} from '../context/CartContext.jsx';
+import ProductSection from '../components/product/ProductSection.jsx';
+import Input from '../components/ui/Input.jsx';
+import Button from '../components/ui/Button.jsx';
+import SiteFooter from '../components/SiteFooter.jsx';
+import {HomeHeader} from '../components/SiteHeader.jsx';
+import usePageMeta from '../hooks/usePageMeta.js';
+import './shop.css';
+
+export default function ShopPage(){
+ const [params,setParams]=useSearchParams();
+ const [query,setQuery]=useState(params.get('q')||'');
+ const [category,setCategory]=useState(params.get('category')||'همه');
+ const [sort,setSort]=useState('featured');
+ const [favorites,setFavorites]=useState(()=>new Set());
+ const {count,addToCart}=useCart();
+ usePageMeta('فروشگاه طلا و جواهر روژین','مشاهده و جست‌وجو در محصولات فروشگاه جواهرات روژین.');
+ const filtered=useMemo(()=>{
+  const q=query.trim().toLocaleLowerCase('fa');
+  const result=allProducts.filter(p=>(category==='همه'||p.category===category)&&(!q||`${p.name} ${p.category} ${p.id}`.toLocaleLowerCase('fa').includes(q)));
+  if(sort==='price-asc')result.sort((a,b)=>a.numericPrice-b.numericPrice);
+  if(sort==='price-desc')result.sort((a,b)=>b.numericPrice-a.numericPrice);
+  return result;
+ },[query,category,sort]);
+ const toggleFavorite=id=>setFavorites(current=>{const next=new Set(current);next.has(id)?next.delete(id):next.add(id);return next});
+ const updateQuery=value=>{setQuery(value);const next=new URLSearchParams(params);value?next.set('q',value):next.delete('q');setParams(next,{replace:true})};
+ const chooseCategory=value=>{setCategory(value);const next=new URLSearchParams(params);value==='همه'?next.delete('category'):next.set('category',value);setParams(next,{replace:true})};
+ return <div className="store-page" dir="rtl">
+  <a className="skip-link" href="#shop-main">رفتن به محتوای اصلی</a>
+  <HomeHeader cartCount={count}/>
+  <main id="shop-main" className="shop-page page-container">
+   <nav className="breadcrumbs" aria-label="مسیر صفحه"><Link to="/">صفحه اصلی</Link><span aria-hidden="true">/</span><span>فروشگاه</span></nav>
+   <header className="shop-page__header"><div><p className="eyebrow">مجموعه روژین</p><h1>فروشگاه طلا و جواهر</h1><p>محصول موردنظرتان را از میان مجموعه موجود پیدا کنید.</p></div><span className="shop-page__count">{filtered.length} محصول</span></header>
+   <section className="shop-toolbar" aria-label="فیلتر محصولات">
+    <div className="shop-toolbar__search"><label htmlFor="shop-search">جست‌وجوی محصول</label><Input id="shop-search" type="search" value={query} onChange={e=>updateQuery(e.target.value)} placeholder="نام، دسته یا کد محصول"/></div>
+    <div className="shop-toolbar__sort"><label htmlFor="shop-sort">مرتب‌سازی</label><select id="shop-sort" value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">پیش‌فرض</option><option value="price-asc">ارزان‌ترین</option><option value="price-desc">گران‌ترین</option></select></div>
+   </section>
+   <div className="shop-categories" aria-label="دسته‌بندی محصولات">
+    {['همه',...categories.map(item=>item.title)].map(item=><Button key={item} variant={category===item?'primary':'secondary'} type="button" aria-pressed={category===item} onClick={()=>chooseCategory(item)}>{item}</Button>)}
+   </div>
+   {filtered.length?<ProductSection id="shop-products" title="محصولات" description="برای مشاهده اطلاعات هر محصول وارد صفحه آن شوید." products={filtered} favorites={favorites} onFavorite={toggleFavorite} onAdd={addToCart}/>:<div className="shop-empty"><h2>محصولی پیدا نشد</h2><p>عبارت جست‌وجو یا دسته‌بندی انتخاب‌شده را تغییر دهید.</p><Button variant="secondary" onClick={()=>{setQuery('');setCategory('همه');setParams({})}}>پاک کردن فیلترها</Button></div>}
+  </main>
+  <SiteFooter/>
+ </div>;
+}
