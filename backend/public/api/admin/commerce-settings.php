@@ -64,6 +64,22 @@ try {
             'description' => 'تنظیم آزمایشی قابل مدیریت از پنل مدیر',
         ]);
     }
+
+    $currentSettings = getStoreSettings($db);
+    $formulaProducts = $db->query(
+        "SELECT id, price_irr, weight_gram, karat, gold_rate_irr_per_gram,
+                labor_fee_irr, profit_percent, tax_percent
+         FROM products WHERE weight_gram IS NOT NULL AND weight_gram > 0
+           AND karat IS NOT NULL AND karat > 0"
+    )->fetchAll();
+    $updateProductPrice = $db->prepare('UPDATE products SET price_irr = :price WHERE id = :id');
+    foreach ($formulaProducts as $product) {
+        $calculation = calculateProductPrice($db, $product, $currentSettings);
+        $updateProductPrice->execute([
+            'price' => $calculation['price_irr'],
+            'id' => $product['id'],
+        ]);
+    }
     $db->commit();
     respond(['success' => true]);
 } catch (Throwable $error) {
