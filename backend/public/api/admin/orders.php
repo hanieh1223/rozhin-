@@ -30,6 +30,24 @@ if ($method === 'GET') {
              INNER JOIN users u ON u.id = o.user_id
              ORDER BY o.created_at DESC, o.id DESC"
         )->fetchAll();
+
+        if ($rows) {
+            $orderIds = array_map('intval', array_column($rows, 'id'));
+            $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+            $itemsQuery = $db->prepare(
+                "SELECT order_id, product_name, sku, quantity, unit_price_irr, total_price_irr
+                 FROM order_items WHERE order_id IN ({$placeholders}) ORDER BY order_id DESC, id ASC"
+            );
+            $itemsQuery->execute($orderIds);
+            $itemsByOrder = [];
+            foreach ($itemsQuery->fetchAll() as $item) {
+                $itemsByOrder[(int) $item['order_id']][] = $item;
+            }
+            foreach ($rows as &$row) {
+                $row['items'] = $itemsByOrder[(int) $row['id']] ?? [];
+            }
+            unset($row);
+        }
         respond(['data' => $rows]);
     } catch (Throwable $error) {
         error_log((string) $error);
