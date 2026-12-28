@@ -33,3 +33,12 @@ export async function getProducts({query='',sort='newest',category=''}={},signal
  return requestProducts({q:query,sort,category},signal);
 }
 export function isProductApiConfigured(){return Boolean(API_BASE_URL)}
+
+export function getProductImageUrl(imagePath) {
+  const path = String(imagePath || '').trim();
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+  if (path.startsWith('/img/')) return path;
+  if (!API_BASE_URL) return path.startsWith('/') ? path : `/${path}`;
+  return new URL(path.replace(/^\/+/, ''), `${API_BASE_URL}/`).toString();
+}
