@@ -68,6 +68,16 @@ function api(string $path, string $method, ?array $payload, ?string $csrf, strin
 try {
     [$status, $health] = api('/health.php', 'GET', null, null, $customerCookies);
     expect($status === 200 && ($health['database'] ?? '') === 'connected', 'Database health endpoint failed.');
+    [$goldStatus, $goldRate] = api('/gold-price.php', 'GET', null, null, $customerCookies);
+    [$goldStatusAgain, $goldRateAgain] = api('/gold-price.php', 'GET', null, null, $customerCookies);
+    expect(
+        $goldStatus === 200 &&
+        $goldStatusAgain === 200 &&
+        !empty($goldRate['data']['demo']) &&
+        (int) ($goldRate['data']['price_irr'] ?? 0) === 75000000 &&
+        ($goldRate['data']['updated_at'] ?? '') === ($goldRateAgain['data']['updated_at'] ?? ''),
+        'Demo gold rate must be labeled and retain its stored update timestamp between reads.'
+    );
     [$status] = api('/customer/orders.php', 'GET', null, null, $customerCookies);
     expect($status === 401, 'Customer order history was accessible without authentication.');
     [$status] = api('/admin/overview.php', 'GET', null, null, $adminCookies);
