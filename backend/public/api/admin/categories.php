@@ -35,6 +35,9 @@ try {
         $check = $db->prepare('SELECT COUNT(*) FROM products WHERE category_id=:id AND is_active=1');
         $check->execute(['id'=>$id]);
         if ((int)$check->fetchColumn() > 0) respond(['error'=>'ابتدا محصولات فعال این دسته را به دسته دیگری منتقل یا غیرفعال کنید.'],409);
+        $children = $db->prepare('SELECT COUNT(*) FROM categories WHERE parent_id=:id AND is_active=1');
+        $children->execute(['id'=>$id]);
+        if ((int)$children->fetchColumn() > 0) respond(['error'=>'ابتدا دسته‌های فرزند فعال را غیرفعال یا به والد دیگری منتقل کنید.'],409);
         $statement=$db->prepare('UPDATE categories SET is_active=0 WHERE id=:id');
         $statement->execute(['id'=>$id]);
         if ($statement->rowCount()===0) respond(['error'=>'دسته‌بندی پیدا نشد یا قبلاً غیرفعال شده است.'],404);
@@ -69,6 +72,15 @@ try {
         }
     }
     if ($id) {
+        if ($active === 0) {
+            $activeProducts = $db->prepare('SELECT COUNT(*) FROM products WHERE category_id=:id AND is_active=1');
+            $activeProducts->execute(['id'=>$id]);
+            $activeChildren = $db->prepare('SELECT COUNT(*) FROM categories WHERE parent_id=:id AND is_active=1');
+            $activeChildren->execute(['id'=>$id]);
+            if ((int)$activeProducts->fetchColumn() > 0 || (int)$activeChildren->fetchColumn() > 0) {
+                respond(['error'=>'برای غیرفعال‌سازی، ابتدا محصولات و دسته‌های فرزند فعال را تعیین تکلیف کنید.'],409);
+            }
+        }
         $statement=$db->prepare('UPDATE categories SET parent_id=:parent_id,slug=:slug,name=:name,description=:description,is_active=:active,sort_order=:sort_order WHERE id=:id');
         $statement->execute(['parent_id'=>$parentId,'slug'=>$slug,'name'=>$name,'description'=>$description!==''?$description:null,'active'=>$active,'sort_order'=>$sortOrder,'id'=>$id]);
         $exists=$db->prepare('SELECT id FROM categories WHERE id=:id');$exists->execute(['id'=>$id]);
