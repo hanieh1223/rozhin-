@@ -1,4 +1,5 @@
 import React from 'react';
+import {Link} from 'react-router-dom';
 import Button from '../ui/Button.jsx';
 import IconButton from '../ui/IconButton.jsx';
 
@@ -16,7 +17,7 @@ export default function ProductCard({product,favorite,onFavorite,onAdd}){
         </IconButton>
       </div>
       <div className="product-card__body">
-        <h3>{product.name}</h3>
+        <h3><Link to={`/product/${product.id}`}>{product.name}</Link></h3>
         <p className="product-card__price"><bdi>{product.price}</bdi> <span>تومان</span></p>
         <Button variant="secondary" className="product-card__add" type="button" onClick={()=>onAdd(product)}>افزودن به سبد</Button>
       </div>
