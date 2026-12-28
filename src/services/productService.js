@@ -3,6 +3,7 @@ import {formatPrice} from '../utils/price.js';
 const API_BASE_URL=(import.meta.env.VITE_API_BASE_URL||'').trim().replace(/\/$/,'');
 const FEATURED_IDS=new Set(featuredProducts.map(product=>product.id));
 const DEMO_PRODUCTS=allProducts.map(product=>({...product,sku:product.id,available:true,isFeatured:FEATURED_IDS.has(product.id),weightGram:null,karat:null,laborFeeRial:null,description:''}));
+const CATEGORY_NAMES={service:'سرویس','half-set':'نیم ست',bracelet:'دستبند','ring-band':'حلقه',ring:'انگشتر'};
 function toToman(rialValue){const rial=Number(rialValue);if(!Number.isFinite(rial)||rial<0)return 0;return Math.round(rial/10)}
 function normalizeProduct(raw){
  const priceToman=toToman(raw.price_irr),imagePath=raw.primary_image||raw.image_path||'';
@@ -22,7 +23,7 @@ async function requestProducts(params={},signal){
 export async function getProducts({query='',sort='newest',category=''}={},signal){
  if(!API_BASE_URL){
   const normalizedQuery=query.trim().toLocaleLowerCase('fa');
-  let filtered=DEMO_PRODUCTS.filter(product=>(!normalizedQuery||`${product.name} ${product.category} ${product.id}`.toLocaleLowerCase('fa').includes(normalizedQuery))&&(!category||product.category===category));
+  let filtered=DEMO_PRODUCTS.filter(product=>(!normalizedQuery||`${product.name} ${product.category} ${product.id}`.toLocaleLowerCase('fa').includes(normalizedQuery))&&(!category||product.category===(CATEGORY_NAMES[category]||category)));
   if(sort==='price_asc')filtered.sort((a,b)=>a.numericPrice-b.numericPrice);
   if(sort==='price_desc')filtered.sort((a,b)=>b.numericPrice-a.numericPrice);
   if(sort==='featured')filtered.sort((a,b)=>Number(b.isFeatured)-Number(a.isFeatured));
