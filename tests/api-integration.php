@@ -214,6 +214,12 @@ try {
     $movement->execute(['id' => $orderId]);
     expect((int) $movement->fetchColumn() === 2, 'Reservation and release movements were not both recorded.');
 
+    [$oversizedPasswordStatus] = api('/customer/login.php', 'POST', [
+        'phone' => '09120000002',
+        'password' => str_repeat('x', 4097),
+    ], $customerCsrf, $customerCookies);
+    expect($oversizedPasswordStatus === 422, 'Customer login must reject oversized password input before password verification.');
+
     for ($attempt = 0; $attempt < 8; $attempt++) {
         [$status] = api('/customer/login.php', 'POST', [
             'phone' => '09120000001',
