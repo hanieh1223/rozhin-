@@ -83,3 +83,5 @@ jobs:
         run: npm test
       - name: Build React application
         run: npm run build
+      - name: Verify Apache SPA rewrite is included in production output
+        run: test -s dist/.htaccess
