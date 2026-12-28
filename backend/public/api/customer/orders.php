@@ -181,13 +181,18 @@ try {
         ];
     }
 
-    $shippingMethodId = filter_var($data['shipping_method_id'] ?? null, FILTER_VALIDATE_INT);
-    if (!$shippingMethodId || $shippingMethodId < 1) {
+    $shippingMethod = null;
+    if (!array_key_exists('shipping_method_id', $data) || $data['shipping_method_id'] === null || $data['shipping_method_id'] === '') {
+        // Keep a safe default only for older clients that do not send a method.
         $shippingMethod = $db->query(
             'SELECT id, name, fee_irr, free_shipping_threshold_irr
              FROM shipping_methods WHERE is_active = 1 ORDER BY sort_order, id LIMIT 1'
         )->fetch();
     } else {
+        $shippingMethodId = filter_var($data['shipping_method_id'], FILTER_VALIDATE_INT);
+        if ($shippingMethodId === false || $shippingMethodId < 1) {
+            throw new DomainException('شناسه روش ارسال معتبر نیست.');
+        }
         $selectShipping = $db->prepare(
             'SELECT id, name, fee_irr, free_shipping_threshold_irr
              FROM shipping_methods WHERE id = :id AND is_active = 1 LIMIT 1'
