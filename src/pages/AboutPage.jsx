@@ -15,7 +15,7 @@ export default function AboutPage(){
      <span className="about-eyebrow">داستان روژین</span>
      <h1 id="about-title">زیبایی ماندگار، با ظرافتی از جنس هنر</h1>
      <p>از سال ۱۳۸۸ در مسیر طراحی و تولید طلا و جواهر؛ همراه شما برای انتخاب‌هایی ارزشمند و ماندگار.</p>
-     <Link className="about-primary-link" to="/#products">مشاهده مجموعه</Link>
+     <Link className="about-primary-link" to="/#latest-products">مشاهده مجموعه</Link>
     </div>
    </section>
    <section className="about-story page-container" aria-labelledby="company-title">
