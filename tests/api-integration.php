@@ -328,6 +328,39 @@ try {
     $paidRow = $paidStatus->fetch();
     expect($paidRow['status'] === 'paid' && $paidRow['reservation_expires_at'] === null, 'Successful payment did not finalize the order reservation.');
 
+    [$status] = api('/admin/orders.php', 'POST', [
+        'id' => $paymentOrderId,
+        'status' => 'processing',
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 200, 'Admin could not move a paid order to processing.');
+    [$status] = api('/admin/orders.php', 'POST', [
+        'id' => $paymentOrderId,
+        'status' => 'shipped',
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 200, 'Admin could not mark a paid order as shipped.');
+    $trackingQuery = $db->prepare('SELECT shipping_tracking_code, shipped_at FROM orders WHERE id = :id');
+    $trackingQuery->execute(['id' => $paymentOrderId]);
+    $tracking = $trackingQuery->fetch();
+    expect(preg_match('/^RZ[0-9]{6}[A-F0-9]{8}$/', (string) $tracking['shipping_tracking_code']) === 1 && !empty($tracking['shipped_at']), 'Shipping simulation did not persist a tracking code and shipment date.');
+    [$status] = api('/admin/orders.php', 'POST', [
+        'id' => $paymentOrderId,
+        'status' => 'completed',
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($status === 200, 'Admin could not mark the simulated shipment as delivered.');
+    $deliveredAt = $db->prepare('SELECT delivered_at FROM orders WHERE id = :id');
+    $deliveredAt->execute(['id' => $paymentOrderId]);
+    expect(!empty($deliveredAt->fetchColumn()), 'Completed order did not persist its delivery timestamp.');
+
+    [$status, $customerOrderRows] = api('/customer/orders.php', 'GET', null, null, $customerCookies);
+    $customerTrackedOrder = null;
+    foreach ($customerOrderRows['data'] ?? [] as $row) {
+        if ((int) $row['id'] === $paymentOrderId) {
+            $customerTrackedOrder = $row;
+            break;
+        }
+    }
+    expect($status === 200 && is_array($customerTrackedOrder) && !empty($customerTrackedOrder['shipping_tracking_code']), 'Customer order history did not expose the simulated tracking code.');
+
 
     [$status] = api('/admin/products.php', 'POST', [], null, $adminCookies);
     expect($status === 419, 'Administrator product mutation accepted a request without a CSRF token.');
