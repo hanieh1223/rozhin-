@@ -1,2 +1,194 @@
 <?php
-declare(strict_types=1);require_once __DIR__.'/../../../src/customer_auth.php';$method=$_SERVER['REQUEST_METHOD']??'GET';if(!in_array($method,['GET','POST'],true)){header('Allow: GET, POST, OPTIONS');respond(['error'=>'Method not allowed.'],405);}$customer=requireCustomer();$db=database();if($method==='GET'){try{$q=$db->prepare('SELECT id,order_number,total_amount_irr,status,created_at FROM orders WHERE user_id=:uid ORDER BY id DESC');$q->execute(['uid'=>$customer['id']]);respond(['data'=>$q->fetchAll()]);}catch(Throwable $e){error_log((string)$e);respond(['error'=>'دریافت سفارش‌ها ناموفق بود.'],500);}}requireCustomerCsrf();$data=json_decode((string)file_get_contents('php://input'),true);if(!is_array($data)||!is_array($data['items']??null)||count($data['items'])<1||count($data['items'])>50)respond(['error'=>'سبد خرید معتبر نیست.'],422);$name=trim((string)($data['receiver_name']??$customer['name']));$phone=trim((string)($data['receiver_phone']??$customer['phone']));$province=trim((string)($data['province']??''));$city=trim((string)($data['city']??''));$postal=trim((string)($data['postal_code']??''));$address=trim((string)($data['shipping_address']??''));if($name===''||strlen($name)>180||!preg_match('/^\+?[0-9۰-۹٠-٩]{10,15}$/u',$phone)||$province===''||$city===''||$postal===''||!preg_match('/^[0-9۰-۹٠-٩]{10}$/u',$postal)||strlen($address)<10||strlen($address)>3000)respond(['error'=>'اطلاعات گیرنده و نشانی ارسال را کامل و صحیح وارد کنید.'],422);$normalize=static fn($v)=>strtr($v,['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9']);$phone=$normalize($phone);$postal=$normalize($postal);try{$db->beginTransaction();$ids=[];foreach($data['items'] as $item){$id=filter_var($item['product_id']??null,FILTER_VALIDATE_INT);$qty=filter_var($item['quantity']??null,FILTER_VALIDATE_INT);if(!$id||$id<1||!$qty||$qty<1||$qty>20)throw new DomainException('تعداد یا شناسه یکی از محصولات معتبر نیست.');$ids[$id]=($ids[$id]??0)+$qty;if($ids[$id]>20)throw new DomainException('تعداد یک محصول بیش از حد مجاز است.');}$subtotal=0;$lines=[];$select=$db->prepare("SELECT id,sku,name,price_irr,weight_gram,karat,stock_quantity FROM products WHERE id=:id AND status='active' AND is_active=1 FOR UPDATE");foreach($ids as $id=>$qty){$select->execute(['id'=>$id]);$p=$select->fetch();if(!$p)throw new DomainException('یکی از محصولات دیگر برای فروش فعال نیست.');if((int)$p['stock_quantity']<$qty)throw new DomainException('موجودی محصول «'.$p['name'].'» کافی نیست.');$price=(int)$p['price_irr'];if($price<1)throw new DomainException('قیمت یکی از محصولات هنوز ثبت نشده است.');$lineTotal=$price*$qty;if($lineTotal<0||$subtotal>PHP_INT_MAX-$lineTotal)throw new DomainException('مبلغ سفارش خارج از محدوده مجاز است.');$subtotal+=$lineTotal;$lines[]=['product'=>$p,'quantity'=>$qty,'total'=>$lineTotal];}$orderNo='RZ'.date('ymd').strtoupper(bin2hex(random_bytes(4)));$insert=$db->prepare("INSERT INTO orders(user_id,order_number,receiver_name,receiver_phone,shipping_address,postal_code,subtotal_irr,shipping_cost_irr,discount_irr,tax_irr,total_amount_irr,status) VALUES(:uid,:number,:name,:phone,:address,:postal,:subtotal,0,0,0,:total,'awaiting_payment')");$insert->execute(['uid'=>$customer['id'],'number'=>$orderNo,'name'=>$name,'phone'=>$phone,'address'=>$province.'، '.$city.'، '.$address,'postal'=>$postal,'subtotal'=>$subtotal,'total'=>$subtotal]);$orderId=(int)$db->lastInsertId();$add=$db->prepare('INSERT INTO order_items(order_id,product_id,product_name,sku,gold_weight_gram,gold_purity,quantity,unit_price_irr,total_price_irr) VALUES(:oid,:pid,:name,:sku,:weight,:karat,:qty,:price,:total)');foreach($lines as $line){$p=$line['product'];$qty=$line['quantity'];$add->execute(['oid'=>$orderId,'pid'=>$p['id'],'name'=>$p['name'],'sku'=>$p['sku'],'weight'=>$p['weight_gram'],'karat'=>$p['karat'],'qty'=>$qty,'price'=>$p['price_irr'],'total'=>$line['total']]);}$db->commit();respond(['success'=>true,'order'=>['id'=>$orderId,'order_number'=>$orderNo,'total_amount_irr'=>$subtotal,'status'=>'awaiting_payment']],201);}catch(DomainException $e){if($db->inTransaction())$db->rollBack();respond(['error'=>$e->getMessage()],422);}catch(Throwable $e){if($db->inTransaction())$db->rollBack();error_log((string)$e);respond(['error'=>'ثبت سفارش انجام نشد.'],500);}
+declare(strict_types=1);
+
+require_once __DIR__ . '/../../../src/customer_auth.php';
+
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if (!in_array($method, ['GET', 'POST'], true)) {
+    header('Allow: GET, POST, OPTIONS');
+    respond(['error' => 'Method not allowed.'], 405);
+}
+
+$customer = requireCustomer();
+$db = database();
+
+if ($method === 'GET') {
+    try {
+        $statement = $db->prepare(
+            'SELECT id, order_number, total_amount_irr, status, created_at
+             FROM orders WHERE user_id = :user_id ORDER BY id DESC'
+        );
+        $statement->execute(['user_id' => $customer['id']]);
+        respond(['data' => $statement->fetchAll()]);
+    } catch (Throwable $error) {
+        error_log((string) $error);
+        respond(['error' => 'دریافت سفارش‌ها ناموفق بود.'], 500);
+    }
+}
+
+requireCustomerCsrf();
+$data = json_decode((string) file_get_contents('php://input'), true);
+if (!is_array($data) || !is_array($data['items'] ?? null) || count($data['items']) < 1 || count($data['items']) > 50) {
+    respond(['error' => 'سبد خرید معتبر نیست.'], 422);
+}
+
+$name = trim((string) ($data['receiver_name'] ?? $customer['name']));
+$phone = trim((string) ($data['receiver_phone'] ?? $customer['phone']));
+$province = trim((string) ($data['province'] ?? ''));
+$city = trim((string) ($data['city'] ?? ''));
+$postal = trim((string) ($data['postal_code'] ?? ''));
+$address = trim((string) ($data['shipping_address'] ?? ''));
+
+if ($name === '' || strlen($name) > 180 ||
+    !preg_match('/^\+?[0-9۰-۹٠-٩]{10,15}$/u', $phone) ||
+    $province === '' || strlen($province) > 120 ||
+    $city === '' || strlen($city) > 120 ||
+    !preg_match('/^[0-9۰-۹٠-٩]{10}$/u', $postal) ||
+    strlen($address) < 10 || strlen($address) > 3000) {
+    respond(['error' => 'اطلاعات گیرنده و نشانی ارسال را کامل و صحیح وارد کنید.'], 422);
+}
+
+$normalizeDigits = static fn(string $value): string => strtr($value, [
+    '۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9',
+    '٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9',
+]);
+$phone = $normalizeDigits($phone);
+$postal = $normalizeDigits($postal);
+
+try {
+    $db->beginTransaction();
+
+    $quantities = [];
+    foreach ($data['items'] as $item) {
+        if (!is_array($item)) {
+            throw new DomainException('یکی از اقلام سبد خرید معتبر نیست.');
+        }
+        $productId = filter_var($item['product_id'] ?? null, FILTER_VALIDATE_INT);
+        $quantity = filter_var($item['quantity'] ?? null, FILTER_VALIDATE_INT);
+        if (!$productId || $productId < 1 || !$quantity || $quantity < 1 || $quantity > 20) {
+            throw new DomainException('تعداد یا شناسه یکی از محصولات معتبر نیست.');
+        }
+        $quantities[$productId] = ($quantities[$productId] ?? 0) + $quantity;
+        if ($quantities[$productId] > 20) {
+            throw new DomainException('تعداد یک محصول بیش از حد مجاز است.');
+        }
+    }
+
+    $subtotal = 0;
+    $lines = [];
+    $selectProduct = $db->prepare(
+        "SELECT id, sku, name, price_irr, weight_gram, karat, stock_quantity
+         FROM products
+         WHERE id = :id AND status = 'active' AND is_active = 1
+         FOR UPDATE"
+    );
+    $reserveStock = $db->prepare(
+        'UPDATE products SET stock_quantity = stock_quantity - :quantity
+         WHERE id = :id AND stock_quantity >= :quantity'
+    );
+    $addMovement = $db->prepare(
+        "INSERT INTO inventory_movements
+         (product_id, movement_type, quantity_change, description, reference_type, reference_id)
+         VALUES (:product_id, 'reservation', :quantity_change, :description, 'order', :reference_id)"
+    );
+
+    foreach ($quantities as $productId => $quantity) {
+        $selectProduct->execute(['id' => $productId]);
+        $product = $selectProduct->fetch();
+        if (!$product) {
+            throw new DomainException('یکی از محصولات دیگر برای فروش فعال نیست.');
+        }
+        if ((int) $product['stock_quantity'] < $quantity) {
+            throw new DomainException('موجودی محصول «' . $product['name'] . '» کافی نیست.');
+        }
+
+        $unitPrice = (int) $product['price_irr'];
+        if ($unitPrice < 1 || $unitPrice > intdiv(PHP_INT_MAX, $quantity)) {
+            throw new DomainException('قیمت یکی از محصولات معتبر نیست.');
+        }
+        $lineTotal = $unitPrice * $quantity;
+        if ($subtotal > PHP_INT_MAX - $lineTotal) {
+            throw new DomainException('مبلغ سفارش خارج از محدوده مجاز است.');
+        }
+        $subtotal += $lineTotal;
+        $lines[] = ['product' => $product, 'quantity' => $quantity, 'total' => $lineTotal];
+    }
+
+    $orderNumber = 'RZ' . date('ymd') . strtoupper(bin2hex(random_bytes(4)));
+    $insertOrder = $db->prepare(
+        "INSERT INTO orders
+         (user_id, order_number, receiver_name, receiver_phone, shipping_address, postal_code,
+          subtotal_irr, shipping_cost_irr, discount_irr, tax_irr, total_amount_irr, status)
+         VALUES (:user_id, :order_number, :name, :phone, :address, :postal,
+                 :subtotal, 0, 0, 0, :total, 'awaiting_payment')"
+    );
+    $insertOrder->execute([
+        'user_id' => $customer['id'],
+        'order_number' => $orderNumber,
+        'name' => $name,
+        'phone' => $phone,
+        'address' => $province . '، ' . $city . '، ' . $address,
+        'postal' => $postal,
+        'subtotal' => $subtotal,
+        'total' => $subtotal,
+    ]);
+    $orderId = (int) $db->lastInsertId();
+
+    $insertItem = $db->prepare(
+        'INSERT INTO order_items
+         (order_id, product_id, product_name, sku, gold_weight_gram, gold_purity,
+          quantity, unit_price_irr, total_price_irr)
+         VALUES (:order_id, :product_id, :name, :sku, :weight, :karat, :quantity, :price, :total)'
+    );
+
+    foreach ($lines as $line) {
+        $product = $line['product'];
+        $quantity = $line['quantity'];
+
+        $reserveStock->execute(['quantity' => $quantity, 'id' => $product['id']]);
+        if ($reserveStock->rowCount() !== 1) {
+            throw new DomainException('موجودی محصول در همین لحظه تغییر کرده است؛ سبد را دوباره بررسی کنید.');
+        }
+
+        $addMovement->execute([
+            'product_id' => $product['id'],
+            'quantity_change' => -$quantity,
+            'description' => 'رزرو موجودی برای سفارش ' . $orderNumber,
+            'reference_id' => $orderId,
+        ]);
+
+        $insertItem->execute([
+            'order_id' => $orderId,
+            'product_id' => $product['id'],
+            'name' => $product['name'],
+            'sku' => $product['sku'],
+            'weight' => $product['weight_gram'],
+            'karat' => $product['karat'],
+            'quantity' => $quantity,
+            'price' => $product['price_irr'],
+            'total' => $line['total'],
+        ]);
+    }
+
+    $db->commit();
+    respond([
+        'success' => true,
+        'order' => [
+            'id' => $orderId,
+            'order_number' => $orderNumber,
+            'total_amount_irr' => $subtotal,
+            'status' => 'awaiting_payment',
+        ],
+    ], 201);
+} catch (DomainException $error) {
+    if ($db->inTransaction()) {
+        $db->rollBack();
+    }
+    respond(['error' => $error->getMessage()], 422);
+} catch (Throwable $error) {
+    if ($db->inTransaction()) {
+        $db->rollBack();
+    }
+    error_log((string) $error);
+    respond(['error' => 'ثبت سفارش انجام نشد.'], 500);
+}
