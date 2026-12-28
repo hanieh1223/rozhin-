@@ -129,7 +129,7 @@ try {
         'shipping_address' => 'خیابان آزمایش، پلاک ۱۲، واحد ۳',
         'items' => [['product_id' => $productId, 'quantity' => 2]],
     ], $customerCsrf, $customerCookies);
-    expect($status === 201 && ($created['order']['total_amount_irr'] ?? 0) === 2500000, 'Customer order creation or server-side price calculation failed.');
+    expect($status === 201 && ($created['order']['total_amount_irr'] ?? 0) === 2500000, 'Customer order creation failed: HTTP ' . $status . ' ' . json_encode($created, JSON_UNESCAPED_UNICODE));
     $orderId = (int) $created['order']['id'];
 
     $stock = $db->prepare('SELECT stock_quantity FROM products WHERE id = :id');
