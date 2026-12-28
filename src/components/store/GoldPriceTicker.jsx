@@ -26,6 +26,8 @@ export default function GoldPriceTicker(){
     :<strong>{error?'نرخ در دسترس نیست':'در حال دریافت نرخ...'}</strong>}
   </div>
   {data&&<small>به‌روزرسانی: <bdi>{new Date(data.updated_at).toLocaleString('fa-IR')}</bdi></small>}
-  <a href="https://talasanj.info" target="_blank" rel="noopener noreferrer">قیمت‌ها از طلاسنج</a>
+  {data?.source_url
+   ? <a href={data.source_url} target="_blank" rel="noopener noreferrer">{data.source_label}</a>
+   : <span>{data?.source_label || 'نرخ آزمایشی'}</span>}
  </section>;
 }
