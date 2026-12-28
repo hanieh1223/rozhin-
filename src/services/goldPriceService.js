@@ -1,0 +1,2 @@
+const API_BASE_URL=(import.meta.env.VITE_API_BASE_URL||'').trim().replace(/\/$/,'');
+export async function getGoldMarketPrice({signal}={}){if(!API_BASE_URL)throw new Error('آدرس API تنظیم نشده است.');const response=await fetch(`${API_BASE_URL}/api/gold-price.php`,{headers:{Accept:'application/json'},signal});const payload=await response.json().catch(()=>null);if(!response.ok)throw new Error(payload?.error||'دریافت نرخ طلا ناموفق بود.');if(!payload?.data?.price_irr)throw new Error('اطلاعات نرخ طلا معتبر نیست.');return payload.data;}
