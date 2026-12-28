@@ -26,6 +26,11 @@ const PAYMENT_LABELS = {
   failed: 'پرداخت ناموفق',
 };
 
+function getPaymentLabel(payment) {
+  if (payment?.gateway_response?.scenario === 'cancel') return 'پرداخت لغو شده';
+  return PAYMENT_LABELS[payment?.status] || payment?.status || 'نامشخص';
+}
+
 export default function PaymentPage() {
   const { orderId } = useParams();
   const navigate = useNavigate();
@@ -133,7 +138,7 @@ export default function PaymentPage() {
 
             {order.last_payment && (
               <p className="account-notice" role="status">
-                آخرین تلاش: {PAYMENT_LABELS[order.last_payment.status] || order.last_payment.status}
+                آخرین تلاش: {getPaymentLabel(order.last_payment)}
                 {order.last_payment.transaction_id
                   ? <> — شناسه آزمایشی: <bdi>{order.last_payment.transaction_id}</bdi></>
                   : null}
