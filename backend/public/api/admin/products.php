@@ -74,7 +74,7 @@ if (strlen($description) > 20000) respond(['error' => 'توضیحات محصول
 if ($name === '' || strlen($name) > 220 || $sku === '' || strlen($sku) > 100 ||
     $slug === '' || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) ||
     !$categoryId || $price === false || $price === null || $price < 0 || $stock === false || $stock < 0 ||
-    !in_array($status, ['draft', 'active', 'archived'], true)) {
+    !in_array($status, ['draft', 'active', 'archived'], true) || ($status === 'active' && $price < 1)) {
     respond(['error' => 'نام، کد، شناسه دسته، نشانی انگلیسی، قیمت و موجودی را بررسی کنید.'], 422);
 }
 foreach (['weight' => $weight, 'karat' => $karat, 'labor' => $labor, 'rate' => $rate, 'profit' => $profit, 'tax' => $tax] as $field => $value) {
