@@ -22,6 +22,9 @@ const EMPTY_FORM = {
 export default function AccountPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const returnPath = typeof location.state?.from === 'string'
+    ? location.state.from
+    : location.state?.from?.pathname;
   const [mode, setMode] = useState('login');
   const [csrf, setCsrf] = useState('');
   const [form, setForm] = useState(EMPTY_FORM);
@@ -40,14 +43,14 @@ export default function AccountPage() {
       const session = await getCustomerSession();
       setCsrf(session.csrf_token || '');
       if (session.authenticated) {
-        navigate('/account/orders', { replace: true });
+        navigate(returnPath || '/account/orders', { replace: true });
       }
     } catch (requestError) {
       setError(requestError.message);
     } finally {
       setSessionReady(true);
     }
-  }, [navigate]);
+  }, [navigate, returnPath]);
 
   useEffect(() => {
     loadSession();
@@ -73,7 +76,7 @@ export default function AccountPage() {
           password: form.password,
         }, csrf);
       }
-      navigate(location.state?.from || '/account/orders', { replace: true });
+      navigate(returnPath || '/account/orders', { replace: true });
     } catch (requestError) {
       setError(requestError.message);
     } finally {
