@@ -143,6 +143,8 @@ export default function AccountPage() {
               autoComplete="tel"
               value={form.phone}
               onChange={updateField}
+              pattern="\\+?[0-9۰-۹٠-٩]{10,15}"
+              maxLength="16"
               required
             />
           </label>
