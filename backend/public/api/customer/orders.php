@@ -185,7 +185,6 @@ try {
             'order_number' => $orderNumber,
             'total_amount_irr' => $subtotal,
             'status' => 'awaiting_payment',
-            'reservation_expires_at' => date('Y-m-d H:i:s', time() + 1800),
         ],
     ], 201);
 } catch (DomainException $error) {
