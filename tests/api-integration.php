@@ -518,6 +518,18 @@ try {
     ], $adminLogin['csrf_token'] ?? null, $adminCookies);
     expect($status === 201 && !empty($createdShippingMethod['id']), 'Admin could not create a shipping method.');
     $shippingMethodId = (int) $createdShippingMethod['id'];
+    [$invalidShippingIdStatus] = api('/admin/shipping-methods.php', 'POST', [
+        'id' => 'invalid-id',
+        'code' => 'ci-invalid-id-shipping',
+        'name' => 'روش ارسال نباید ساخته شود',
+        'fee_irr' => 1000,
+        'min_delivery_days' => 1,
+        'max_delivery_days' => 2,
+        'sort_order' => 100,
+        'is_active' => true,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    $invalidShippingCount = $db->query("SELECT COUNT(*) FROM shipping_methods WHERE code = 'ci-invalid-id-shipping'")->fetchColumn();
+    expect($invalidShippingIdStatus === 422 && (int) $invalidShippingCount === 0, 'Malformed shipping method IDs must be rejected without creating a record.');
     [$status, $updatedShippingMethod] = api('/admin/shipping-methods.php', 'POST', [
         'id' => $shippingMethodId,
         'code' => 'ci-test-shipping',
