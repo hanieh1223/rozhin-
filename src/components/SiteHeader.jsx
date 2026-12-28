@@ -6,7 +6,7 @@ function CartIcon(){return <svg aria-hidden="true" viewBox="0 0 256 256" width="
 function HeaderContent({about=false,cartCount=0}){
  const [menuOpen,setMenuOpen]=useState(false),[searchOpen,setSearchOpen]=useState(false),[search,setSearch]=useState('');
  const navigate=useNavigate(),close=()=>setMenuOpen(false);
- const items=[['روژین','/'],['فروشگاه','/shop'],['وبلاگ','/#articles'],['درباره ما','/about'],['تماس با ما','/#contact'],['ورود','/about#register']];
+ const items=[['روژین','/'],['فروشگاه','/shop'],['وبلاگ','/#articles'],['درباره ما','/about'],['تماس با ما','/#contact'],['حساب کاربری','/account']];
  const submitSearch=e=>{e.preventDefault();const q=search.trim();navigate(q?`/shop?q=${encodeURIComponent(q)}`:'/shop');close()};
  return <header className={`header site-header ${about?'site-header--about':''}`}>
   <IconButton className="mobile-menu-toggle" type="button" aria-label="باز و بسته کردن منو" aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?'×':'☰'}</IconButton>
