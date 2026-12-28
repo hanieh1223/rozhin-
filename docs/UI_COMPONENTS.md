@@ -10,13 +10,14 @@ This document describes the shared UI primitives currently used by the React sto
 - Icon-only actions: `src/components/ui/IconButton.jsx` + `icon-button.css`
 - Inputs: `src/components/ui/Input.jsx` + `input.css`
 - Form labels and helper/error text: `src/components/ui/FormField.jsx` + `form-field.css`
+- Shared product presentation: `src/components/product/ProductCard.jsx` and `ProductSection.jsx`
 - Shared site shell: `src/components/SiteHeader.jsx` and `SiteFooter.jsx`
 
 ## Rules
 
-1. Use `Button` for standard actions. Do not write a new raw `<button>` for ordinary actions.
+1. Use `Button` for standard actions. Raw `<button>` markup is allowed only inside the shared `Button` primitive; specialized controls must wrap `Button` or use a documented shared component.
 2. Use `IconButton` for icon-only actions such as menu, search, carousel arrows, and favorites.
-3. Use `Input` for text, email, password, search, and numeric inputs.
+3. Use `Input` for text, email, password, search, and numeric inputs. Raw `<input>` markup is allowed only inside the shared `Input` primitive.
 4. Pair form controls with `FormField` so label, required indicator, hint, and error placement stay consistent.
 5. Keep component variants and visual tokens centralized. A page may add layout-specific classes, but should not redefine the base appearance of a shared control.
 6. Keep truly specialized controls (for example, a slider thumb or a tiny carousel pagination dot) as a shared component or a documented Button variant, not as one-off markup.
