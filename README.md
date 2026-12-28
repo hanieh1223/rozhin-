@@ -1,57 +1,84 @@
-# وب‌سایت جواهرات روژین — React
+# فروشگاه جواهرات روژین
 
-بازنویسی فرانت‌اند وب‌سایت روژین با React و Vite. کدهای HTML صفحه‌ها به JSX تبدیل شده‌اند و منطق تعاملی با React state، effect و event handlers پیاده‌سازی شده است؛ فایل‌های HTML قدیمی به‌عنوان صفحه اجرایی نگهداری نمی‌شوند.
+بازنویسی و توسعه فروشگاه روژین با React و Vite؛ بک‌اند کاتالوگ با PHP و MySQL نیز به‌صورت مرحله‌ای در پوشه `backend` آماده شده است.
 
-## معماری
+## ساختار اصلی
+
 ```text
 src/
   components/
-    home/HomeSections.jsx
-    ui/Button.jsx
-    ErrorBoundary.jsx
-    SectionHeading.jsx
+    ui/                 # Button, IconButton, Input, Select, FormField
+    product/            # ProductCard, ProductSection
+    home/
     SiteHeader.jsx
     SiteFooter.jsx
-  data/storeData.js
-  hooks/usePageMeta.js
-  pages/HomePage.jsx
-  pages/AboutPage.jsx
-  pages/LoadingPage.jsx
-  pages/NotFoundPage.jsx
-  styles/tokens.css
-  styles/components.css
+  context/CartContext.jsx
+  data/storeData.js     # داده‌های نمونه فعلی
+  pages/
+    HomePage.jsx
+    ShopPage.jsx
+    ProductDetailPage.jsx
+    CartPage.jsx
+    AboutPage.jsx
+    LoadingPage.jsx
+    NotFoundPage.jsx
+  services/
+  styles/
+  utils/price.js
   App.jsx
-  main.jsx
-  app.css
-public/font/  public/form/  public/img/
+
+backend/
+  database/schema.sql
+  public/api/           # health.php, products.php
+  src/bootstrap.php
 ```
 
-## تبدیل و قابلیت‌ها
-- اسلایدر React با state/effect، کنترل قبلی/بعدی، انتخاب اسلاید و توقف حرکت.
-- داده‌های دسته‌ها، محصولات، خدمات و مقالات در یک منبع مرکزی نگهداری می‌شوند.
-- کارت محصول، هدر، فوتر، دکمه و تیتر بخش‌ها reusable هستند.
-- جست‌وجوی فرانت‌اند روی نام، دسته و کد محصولات نمونه کار می‌کند.
-- سبد خرید و علاقه‌مندی‌ها با React state شبیه‌سازی می‌شوند.
-- فرم کنترل‌شده و اعتبارسنجی مرورگر دارد؛ رمز عبور در پیش‌نمایش افشا نمی‌شود.
-- مسیرهای قدیمی HTML به routeهای React هدایت می‌شوند.
-- Error Boundary و صفحه ۴۰۴ برای مدیریت خطا و مسیر ناموجود اضافه شده‌اند.
+## مسیرهای React
 
-## استانداردها
-- Design tokens برای رنگ، تایپوگرافی، فاصله، سایه و شعاع گوشه‌ها.
-- فونت Parastoo به‌صورت مرکزی با font-display: swap.
-- تگ‌های معنایی، label فرم، alt تصاویر، focus قابل مشاهده و skip link.
-- چیدمان واکنش‌گرا برای موبایل، تبلت و دسکتاپ و پشتیبانی از prefers-reduced-motion.
-- بارگذاری تنبل تصاویر محتوایی و اولویت بالاتر برای تصویر اول اسلایدر.
+- `/` صفحه اصلی
+- `/shop` فهرست محصولات با جست‌وجو، فیلتر دسته‌بندی و مرتب‌سازی
+- `/product/:productId` جزئیات محصول
+- `/cart` سبد خرید
+- `/about` درباره روژین
 
-## اجرا و بررسی
+## وضعیت فعلی فروشگاه
+
+- کارت محصول، جزئیات محصول و فهرست فروشگاه از کامپوننت‌های مشترک استفاده می‌کنند.
+- افزودن محصول، افزایش/کاهش تعداد و حذف از سبد خرید در تمام مسیرها از یک Cart Context مشترک استفاده می‌کند.
+- قیمت جمع سبد با تبدیل ارقام فارسی و عربی محاسبه می‌شود.
+- سبد خرید فعلاً در حافظه برنامه است و با refresh صفحه پاک می‌شود.
+- داده‌های فرانت‌اند هنوز از `src/data/storeData.js` نمونه می‌آیند؛ API PHP هنوز به React متصل نشده است.
+- اطلاعات وزن، عیار، اجرت، موجودی واقعی و فرمول نهایی قیمت‌گذاری تا ورود داده‌های تأییدشده کسب‌وکار تکمیل نمی‌شوند.
+- پرداخت آنلاین، ثبت سفارش واقعی، حساب مشتری و پنل مدیریت هنوز فعال نیستند.
+
+## بک‌اند PHP
+
+اسکلت API کاتالوگ و schema اولیه در پوشه `backend` قرار دارد. راهنمای راه‌اندازی WAMP و متغیرهای محیطی در [backend/README.md](backend/README.md) است.
+
+APIهای موجود:
+- `GET /api/health.php`
+- `GET /api/products.php?q=&category=&sort=`
+
+اتصال API به فرانت‌اند در مرحله بعد انجام می‌شود؛ ابتدا باید دیتابیس محلی ساخته و داده‌های واقعی محصولات وارد شوند.
+
+## اجرای فرانت‌اند
+
 ```bash
 npm install
 npm run dev
-npm run check
 npm run build
 npm run preview
 ```
-GitHub Actions دستور build را پس از push اجرا می‌کند.
 
-## محدوده بک‌اند
-این مخزن فرانت‌اند است. جست‌وجو، علاقه‌مندی و سبد خرید فعلی در state صفحه هستند و پس از refresh باقی نمی‌مانند. فرم ثبت‌نام اطلاعات را به سرور ارسال نمی‌کند. ثبت سفارش، پرداخت، ورود امن، ذخیره داده‌ها، موجودی، پنل ادمین و اعتبارسنجی سمت سرور به API و بک‌اند امن نیاز دارند و در این نسخه پیاده‌سازی نشده‌اند.
+## استانداردها و CI
+
+- اصول توسعه: [docs/DEVELOPMENT_STANDARDS.md](docs/DEVELOPMENT_STANDARDS.md)
+- راهنمای کامپوننت‌ها: [docs/UI_COMPONENTS.md](docs/UI_COMPONENTS.md)
+- GitHub Actions، syntax فایل‌های PHP و build فرانت‌اند را بررسی می‌کند.
+
+## امنیت
+
+- React مستقیماً به MySQL وصل نمی‌شود.
+- رمزهای دیتابیس و تنظیمات محیطی نباید commit شوند.
+- API از PDO prepared statements استفاده می‌کند.
+- قبل از فعال‌سازی سفارش و پرداخت، قواعد قیمت‌گذاری، مالیات، اجرت، موجودی، احراز هویت و مجوزهای پنل مدیریت باید نهایی و سمت سرور اعتبارسنجی شوند.
