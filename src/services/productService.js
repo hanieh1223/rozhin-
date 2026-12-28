@@ -7,8 +7,7 @@ const CATEGORY_NAMES={service:'سرویس','half-set':'نیم ست',bracelet:'د
 function toToman(rialValue){const rial=Number(rialValue);if(!Number.isFinite(rial)||rial<0)return 0;return Math.round(rial/10)}
 function normalizeProduct(raw){
  const priceToman=toToman(raw.price_irr),imagePath=raw.primary_image||raw.image_path||'';
- const isAbsolute=imagePath.startsWith('http://')||imagePath.startsWith('https://');
- const image=!imagePath?'/img/mahsoljpg.jpg':isAbsolute?imagePath:imagePath.startsWith('/img/')?imagePath:new URL(imagePath.startsWith('/')?imagePath.slice(1):imagePath,`${API_BASE_URL}/`).toString();
+ const image=getProductImageUrl(imagePath)||'/img/mahsoljpg.jpg';
  return {id:String(raw.slug||raw.sku||raw.id),databaseId:raw.id,sku:raw.sku||'',name:raw.name||'محصول بدون نام',description:raw.description||'',price:formatPrice(priceToman),numericPrice:priceToman,image,category:raw.category_name||'سایر',categorySlug:raw.category_slug||'',weightGram:raw.weight_gram===null?null:Number(raw.weight_gram),karat:raw.karat===null?null:Number(raw.karat),laborFeeRial:raw.labor_fee_irr===null?null:Number(raw.labor_fee_irr),available:Boolean(Number(raw.is_available)),isFeatured:Boolean(Number(raw.is_featured))};
 }
 async function requestProducts(params={},signal){
