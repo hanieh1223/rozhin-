@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import Input from '../components/ui/Input.jsx';
 import Textarea from '../components/ui/Textarea.jsx';
@@ -41,6 +41,7 @@ export default function AdminCommerceSettingsPage() {
     robots: 'noindex,nofollow',
   });
 
+  const navigate = useNavigate();
   const [csrf, setCsrf] = useState('');
   const [settings, setSettings] = useState(EMPTY_SETTINGS);
   const [shippingRows, setShippingRows] = useState([]);
@@ -52,36 +53,30 @@ export default function AdminCommerceSettingsPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  async function load() {
-    const [session, pricing, shipping] = await Promise.all([
-      getAdminSession(),
+  const load = useCallback(async () => {
+    const session = await getAdminSession();
+    if (!session.authenticated) {
+      navigate('/admin/login', { replace: true });
+      throw new Error('برای مدیریت قیمت و ارسال ابتدا وارد پنل مدیر شوید.');
+    }
+    const [pricing, shipping] = await Promise.all([
       getCommerceSettings(),
       getAdminShippingMethods(),
     ]);
-    if (!session.authenticated) throw new Error('نشست مدیر معتبر نیست؛ دوباره وارد شوید.');
     setCsrf(session.csrf_token || '');
     setSettings(Object.fromEntries(
       Object.entries(pricing.data || {}).map(([key, value]) => [key, String(value)]),
     ));
     setShippingRows(shipping.data || []);
-  }
+  }, [navigate]);
 
   useEffect(() => {
     let active = true;
-    Promise.all([getAdminSession(), getCommerceSettings(), getAdminShippingMethods()])
-      .then(([session, pricing, shipping]) => {
-        if (!active) return;
-        if (!session.authenticated) throw new Error('نشست مدیر معتبر نیست؛ دوباره وارد شوید.');
-        setCsrf(session.csrf_token || '');
-        setSettings(Object.fromEntries(
-          Object.entries(pricing.data || {}).map(([key, value]) => [key, String(value)]),
-        ));
-        setShippingRows(shipping.data || []);
-      })
+    load()
       .catch((requestError) => { if (active) setError(requestError.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [load]);
 
   const preview = useMemo(() => {
     const weight = 1.25;
