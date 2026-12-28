@@ -9,10 +9,11 @@ import { getAdminSession } from '../services/adminService.js';
 import { archiveAdminProduct, getAdminProducts, saveAdminProduct, uploadAdminProductImage } from '../services/adminProductService.js';
 import { getCategories } from '../services/categoryService.js';
 import './admin-products.css';
+import usePageMeta from '../hooks/usePageMeta.js';
 
 const EMPTY_FORM = { name:'', sku:'', slug:'', category_id:'', description:'', price_irr:'', stock_quantity:'0', weight_gram:'', karat:'', gold_rate_irr_per_gram:'', labor_fee_irr:'', profit_percent:'', tax_percent:'', status:'draft', is_featured:false };
 
-export default function AdminProductsPage() {
+export default function AdminProductsPage() {usePageMeta('مدیریت محصولات | روژین','ثبت و مدیریت محصولات فروشگاه روژین.',{robots:'noindex,nofollow'});
   const [admin, setAdmin] = useState(null);
   const [csrfToken, setCsrfToken] = useState('');
   const [products, setProducts] = useState([]);
