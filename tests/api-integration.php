@@ -172,6 +172,17 @@ try {
 
     $shippingMethodId = (int) $db->query('SELECT id FROM shipping_methods WHERE is_active=1 ORDER BY sort_order,id LIMIT 1')->fetchColumn();
     expect($shippingMethodId > 0, 'No active demo shipping method was seeded.');
+    [$invalidCustomerShippingStatus] = api('/customer/orders.php', 'POST', [
+        'receiver_name' => 'کاربر آزمون',
+        'receiver_phone' => '09120000000',
+        'province' => 'تهران',
+        'city' => 'تهران',
+        'postal_code' => '1234567890',
+        'shipping_address' => 'خیابان آزمایش، پلاک ۱۲، واحد ۳',
+        'shipping_method_id' => 'invalid-id',
+        'items' => [['product_id' => $productId, 'quantity' => 1]],
+    ], $customerCsrf, $customerCookies);
+    expect($invalidCustomerShippingStatus === 422, 'Customer checkout must reject a malformed supplied shipping method instead of silently choosing a different one.');
     [$status, $created] = api('/customer/orders.php', 'POST', [
         'receiver_name' => 'کاربر آزمون',
         'receiver_phone' => '09120000000',
@@ -550,6 +561,17 @@ try {
     ], $adminLogin['csrf_token'] ?? null, $adminCookies);
     expect($status === 201 && !empty($createdShippingMethod['id']), 'Admin could not create a shipping method.');
     $shippingMethodId = (int) $createdShippingMethod['id'];
+    [$missingShippingUpdateStatus] = api('/admin/shipping-methods.php', 'POST', [
+        'id' => 999999999,
+        'code' => 'ci-missing-shipping',
+        'name' => 'روش ارسال ناموجود',
+        'fee_irr' => 1000,
+        'min_delivery_days' => 1,
+        'max_delivery_days' => 2,
+        'sort_order' => 100,
+        'is_active' => true,
+    ], $adminLogin['csrf_token'] ?? null, $adminCookies);
+    expect($missingShippingUpdateStatus === 404, 'Updating a nonexistent shipping method must return 404.');
     [$invalidShippingIdStatus] = api('/admin/shipping-methods.php', 'POST', [
         'id' => 'invalid-id',
         'code' => 'ci-invalid-id-shipping',
