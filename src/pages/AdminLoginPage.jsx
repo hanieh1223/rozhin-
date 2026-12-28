@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import Input from '../components/ui/Input.jsx';
 import { getAdminSession, loginAdmin } from '../services/adminService.js';
@@ -11,6 +11,7 @@ export default function AdminLoginPage() {
     robots: 'noindex,nofollow',
   });
   const navigate = useNavigate();
+  const location = useLocation();
   const [csrfToken, setCsrfToken] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -45,7 +46,7 @@ export default function AdminLoginPage() {
     setSubmitting(true);
     try {
       await loginAdmin(identifier.trim(), password, csrfToken);
-      navigate('/admin', { replace: true });
+      navigate(location.state?.from?.pathname || '/admin', { replace: true });
     } catch (requestError) {
       setError(requestError.message);
     } finally {
