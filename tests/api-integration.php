@@ -1,0 +1,184 @@
+<?php
+declare(strict_types=1);
+
+$host = getenv('ROZHIN_DB_HOST') ?: '127.0.0.1';
+$name = getenv('ROZHIN_DB_NAME') ?: 'roz_hin_fresh';
+$user = getenv('ROZHIN_DB_USER') ?: 'root';
+$password = getenv('ROZHIN_DB_PASSWORD') ?: 'root';
+$dsn = sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', $host, $name);
+$db = new PDO($dsn, $user, $password, [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES => false,
+]);
+$baseUrl = 'http://127.0.0.1:8080/api';
+$customerCookies = sys_get_temp_dir() . '/rozhin-ci-customer.cookies';
+$adminCookies = sys_get_temp_dir() . '/rozhin-ci-admin.cookies';
+file_put_contents($customerCookies, '');
+file_put_contents($adminCookies, '');
+
+function expect(bool $condition, string $message): void
+{
+    if (!$condition) {
+        throw new RuntimeException($message);
+    }
+}
+
+function api(string $path, string $method, ?array $payload, ?string $csrf, string $cookieFile): array
+{
+    global $baseUrl;
+    $headers = ['Accept: application/json'];
+    if ($payload !== null) {
+        $headers[] = 'Content-Type: application/json';
+    }
+    if ($csrf !== null) {
+        $headers[] = 'X-CSRF-Token: ' . $csrf;
+    }
+
+    $curl = curl_init($baseUrl . $path);
+    curl_setopt_array($curl, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CUSTOMREQUEST => $method,
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_COOKIEFILE => $cookieFile,
+        CURLOPT_COOKIEJAR => $cookieFile,
+        CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_TIMEOUT => 10,
+    ]);
+    if ($payload !== null) {
+        curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    }
+    $body = curl_exec($curl);
+    $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    $error = curl_error($curl);
+    curl_close($curl);
+
+    if ($body === false) {
+        throw new RuntimeException('API request failed: ' . $error);
+    }
+    $json = json_decode((string) $body, true);
+    if (!is_array($json)) {
+        throw new RuntimeException('API returned invalid JSON for ' . $path . ': ' . $body);
+    }
+    return [$status, $json];
+}
+
+try {
+    [$status, $health] = api('/health.php', 'GET', null, null, $customerCookies);
+    expect($status === 200 && ($health['database'] ?? '') === 'connected', 'Database health endpoint failed.');
+
+    $categoryId = (int) $db->query('SELECT id FROM categories WHERE is_active = 1 ORDER BY id LIMIT 1')->fetchColumn();
+    expect($categoryId > 0, 'No active category is available for API test.');
+
+    $suffix = bin2hex(random_bytes(4));
+    $productInsert = $db->prepare(
+        "INSERT INTO products
+         (category_id, sku, slug, name, price_irr, stock_quantity, status, is_active, is_featured)
+         VALUES (:category_id, :sku, :slug, :name, 1250000, 5, 'active', 1, 0)"
+    );
+    $productInsert->execute([
+        'category_id' => $categoryId,
+        'sku' => 'CI-' . $suffix,
+        'slug' => 'ci-product-' . $suffix,
+        'name' => 'محصول آزمایشی CI',
+    ]);
+    $productId = (int) $db->lastInsertId();
+
+    $adminInsert = $db->prepare(
+        "INSERT INTO users (full_name, email, phone, password_hash, role, is_active)
+         VALUES ('مدیر آزمون', :email, :phone, :password_hash, 'admin', 1)"
+    );
+    $adminInsert->execute([
+        'email' => 'admin-' . $suffix . '@example.test',
+        'phone' => '0999' . substr($suffix, 0, 7),
+        'password_hash' => password_hash('AdminPassword123!', PASSWORD_DEFAULT),
+    ]);
+
+    [$status, $session] = api('/customer/session.php', 'GET', null, null, $customerCookies);
+    expect($status === 200 && !empty($session['csrf_token']), 'Customer CSRF session could not be initialized.');
+    [$status, $registered] = api('/customer/register.php', 'POST', [
+        'full_name' => 'کاربر آزمون',
+        'phone' => '09120000000',
+        'email' => 'customer-ci@example.test',
+        'password' => 'CustomerPassword123!',
+    ], $session['csrf_token'], $customerCookies);
+    expect($status === 201 && !empty($registered['success']), 'Customer registration API failed.');
+
+    [$status, $session] = api('/customer/session.php', 'GET', null, null, $customerCookies);
+    expect($status === 200 && !empty($session['authenticated']) && !empty($session['csrf_token']), 'Customer session was not established after registration.');
+    $customerCsrf = $session['csrf_token'];
+
+    [$status, $created] = api('/customer/orders.php', 'POST', [
+        'receiver_name' => 'کاربر آزمون',
+        'receiver_phone' => '09120000000',
+        'province' => 'تهران',
+        'city' => 'تهران',
+        'postal_code' => '1234567890',
+        'shipping_address' => 'خیابان آزمایش، پلاک ۱۲، واحد ۳',
+        'items' => [['product_id' => $productId, 'quantity' => 2]],
+    ], $customerCsrf, $customerCookies);
+    expect($status === 201 && ($created['order']['total_amount_irr'] ?? 0) === 2500000, 'Customer order creation or server-side price calculation failed.');
+    $orderId = (int) $created['order']['id'];
+
+    $stock = $db->prepare('SELECT stock_quantity FROM products WHERE id = :id');
+    $stock->execute(['id' => $productId]);
+    expect((int) $stock->fetchColumn() === 3, 'Order creation did not reserve stock.');
+
+    $expire = $db->prepare('UPDATE orders SET reservation_expires_at = DATE_SUB(NOW(), INTERVAL 1 MINUTE) WHERE id = :id');
+    $expire->execute(['id' => $orderId]);
+    [$status, $orders] = api('/customer/orders.php', 'GET', null, null, $customerCookies);
+    expect($status === 200 && ($orders['data'][0]['status'] ?? '') === 'cancelled', 'Expired unpaid order was not cancelled.');
+
+    $stock->execute(['id' => $productId]);
+    expect((int) $stock->fetchColumn() === 5, 'Expired order did not release reserved stock.');
+    $movement = $db->prepare("SELECT COUNT(*) FROM inventory_movements WHERE reference_type='order' AND reference_id=:id AND movement_type IN ('reservation','release')");
+    $movement->execute(['id' => $orderId]);
+    expect((int) $movement->fetchColumn() === 2, 'Reservation and release movements were not both recorded.');
+
+    for ($attempt = 0; $attempt < 8; $attempt++) {
+        [$status] = api('/customer/login.php', 'POST', [
+            'phone' => '09120000001',
+            'password' => 'IncorrectPassword!',
+        ], $customerCsrf, $customerCookies);
+        expect($status === 401, 'Invalid customer login did not return 401 before the rate limit.');
+    }
+    [$status] = api('/customer/login.php', 'POST', [
+        'phone' => '09120000001',
+        'password' => 'IncorrectPassword!',
+    ], $customerCsrf, $customerCookies);
+    expect($status === 429, 'Customer login rate limiting did not return 429 after eight failures.');
+
+    [$status, $adminSession] = api('/admin/session.php', 'GET', null, null, $adminCookies);
+    expect($status === 200 && !empty($adminSession['csrf_token']), 'Admin CSRF session could not be initialized.');
+    [$status, $adminLogin] = api('/admin/login.php', 'POST', [
+        'identifier' => 'admin-' . $suffix . '@example.test',
+        'password' => 'AdminPassword123!',
+    ], $adminSession['csrf_token'], $adminCookies);
+    expect($status === 200 && !empty($adminLogin['authenticated']), 'Administrator login API failed.');
+
+    [$status, $overview] = api('/admin/overview.php', 'GET', null, null, $adminCookies);
+    expect($status === 200 && ($overview['data']['total_orders'] ?? 0) >= 1, 'Admin overview API failed.');
+    [$status, $adminOrders] = api('/admin/orders.php', 'GET', null, null, $adminCookies);
+    expect($status === 200, 'Admin orders API failed.');
+    $testOrder = null;
+    foreach ($adminOrders['data'] ?? [] as $row) {
+        if ((int) $row['id'] === $orderId) {
+            $testOrder = $row;
+            break;
+        }
+    }
+    expect(is_array($testOrder) && count($testOrder['items'] ?? []) === 1, 'Admin order API did not include order line items.');
+
+    $deactivate = $db->prepare("UPDATE users SET is_active = 0 WHERE phone = '09120000000' AND role = 'customer'");
+    $deactivate->execute();
+    [$status, $session] = api('/customer/session.php', 'GET', null, null, $customerCookies);
+    expect($status === 200 && empty($session['authenticated']), 'Deactivated customer session was not invalidated.');
+
+    fwrite(STDOUT, "PHP API integration checks passed.\n");
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage() . "\n");
+    exit(1);
+} finally {
+    @unlink($customerCookies);
+    @unlink($adminCookies);
+}
