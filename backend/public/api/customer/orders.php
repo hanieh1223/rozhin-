@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../../src/customer_auth.php';
+require_once __DIR__ . '/../../../src/order_reservations.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if (!in_array($method, ['GET', 'POST'], true)) {
@@ -11,11 +12,17 @@ if (!in_array($method, ['GET', 'POST'], true)) {
 
 $customer = requireCustomer();
 $db = database();
+try {
+    expireUnpaidOrders($db);
+} catch (Throwable $error) {
+    error_log((string) $error);
+    respond(['error' => 'بررسی مهلت سفارش‌های قبلی انجام نشد.'], 503);
+}
 
 if ($method === 'GET') {
     try {
         $statement = $db->prepare(
-            'SELECT id, order_number, total_amount_irr, status, created_at
+            'SELECT id, order_number, total_amount_irr, status, reservation_expires_at, created_at
              FROM orders WHERE user_id = :user_id ORDER BY id DESC'
         );
         $statement->execute(['user_id' => $customer['id']]);
@@ -118,9 +125,9 @@ try {
     $insertOrder = $db->prepare(
         "INSERT INTO orders
          (user_id, order_number, receiver_name, receiver_phone, shipping_address, postal_code,
-          subtotal_irr, shipping_cost_irr, discount_irr, tax_irr, total_amount_irr, status)
+          subtotal_irr, shipping_cost_irr, discount_irr, tax_irr, total_amount_irr, status, reservation_expires_at)
          VALUES (:user_id, :order_number, :name, :phone, :address, :postal,
-                 :subtotal, 0, 0, 0, :total, 'awaiting_payment')"
+                 :subtotal, 0, 0, 0, :total, 'awaiting_payment', DATE_ADD(NOW(), INTERVAL 30 MINUTE))"
     );
     $insertOrder->execute([
         'user_id' => $customer['id'],
@@ -178,6 +185,7 @@ try {
             'order_number' => $orderNumber,
             'total_amount_irr' => $subtotal,
             'status' => 'awaiting_payment',
+            'reservation_expires_at' => date('Y-m-d H:i:s', time() + 1800),
         ],
     ], 201);
 } catch (DomainException $error) {
