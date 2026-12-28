@@ -12,6 +12,10 @@ if (!in_array($method, ['GET', 'POST'], true)) {
 
 $customer = requireCustomer();
 $db = database();
+$commerceSettings = getStoreSettings($db);
+if (($commerceSettings['commerce_demo_mode'] ?? '0') !== '1') {
+    respond(['error' => 'درگاه پرداخت واقعی پیکربندی نشده است؛ پرداخت آزمایشی غیرفعال است.'], 503);
+}
 try {
     expireUnpaidOrders($db);
 } catch (Throwable $error) {
