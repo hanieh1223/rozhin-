@@ -14,14 +14,39 @@ function ask(string $label): string
     return trim((string) fgets(STDIN));
 }
 
+function askHidden(string $label): string
+{
+    fwrite(STDOUT, $label);
+
+    if (PHP_OS_FAMILY === 'Windows' && function_exists('shell_exec')) {
+        $command = 'powershell.exe -NoProfile -Command "$secure = Read-Host -Prompt ''Password'' -AsSecureString; $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure); try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer) }"';
+        $value = @shell_exec($command);
+        if (is_string($value) && trim($value) !== '') {
+            return rtrim($value, "\r\n");
+        }
+    }
+
+    if (PHP_OS_FAMILY !== 'Windows' && function_exists('shell_exec')) {
+        $terminalState = trim((string) @shell_exec('stty -g 2>/dev/null'));
+        if ($terminalState !== '') {
+            @shell_exec('stty -echo');
+            $value = fgets(STDIN);
+            @shell_exec('stty ' . escapeshellarg($terminalState));
+            fwrite(STDOUT, PHP_EOL);
+            return trim((string) $value);
+        }
+    }
+
+    fwrite(STDOUT, '(terminal cannot hide input; keep this session private) ');
+    return trim((string) fgets(STDIN));
+}
+
 fwrite(STDOUT, "ROZHIN - Create administrator account\n");
 $name = ask("Full name: ");
 $phone = ask("Phone: ");
 $email = ask("Email (optional): ");
-fwrite(STDOUT, "Password (input will be visible in this terminal): ");
-$password = trim((string) fgets(STDIN));
-fwrite(STDOUT, "Confirm password: ");
-$confirmation = trim((string) fgets(STDIN));
+$password = askHidden("Password (hidden): ");
+$confirmation = askHidden("Confirm password (hidden): ");
 
 if ($name === '' || $phone === '' || strlen($name) > 180 || strlen($phone) > 30) {
     fwrite(STDERR, "Name and phone are required and must be within the allowed length.\n");
