@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
+import Input from '../components/ui/Input.jsx';
+import Select from '../components/ui/Select.jsx';
 import { getAdminSession } from '../services/adminService.js';
 import { archiveAdminProduct, getAdminProducts, saveAdminProduct, uploadAdminProductImage } from '../services/adminProductService.js';
 import { getCategories } from '../services/categoryService.js';
@@ -114,27 +116,27 @@ export default function AdminProductsPage() {
       <section className="admin-products__panel">
         <h2>{editingId ? 'ویرایش محصول' : 'افزودن محصول جدید'}</h2>
         <form className="admin-product-form" onSubmit={handleSubmit}>
-          <label>نام محصول<input name="name" value={form.name} onChange={setField} required maxLength="220"/></label>
-          <label>کد محصول / SKU<input name="sku" value={form.sku} onChange={setField} required maxLength="100"/></label>
-          <label>نشانی انگلیسی (Slug)<input name="slug" value={form.slug} onChange={setField} pattern="[a-z0-9]+(-[a-z0-9]+)*" required/></label>
-          <label>دسته‌بندی<select name="category_id" value={form.category_id} onChange={setField} required><option value="">انتخاب کنید</option>{categories.map((item)=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-          <label>قیمت نهایی (ریال)<input name="price_irr" type="number" min="0" step="1" value={form.price_irr} onChange={setField} required/></label>
-          <label>موجودی<input name="stock_quantity" type="number" min="0" step="1" value={form.stock_quantity} onChange={setField} required/></label>
-          <label>وزن (گرم)<input name="weight_gram" type="number" min="0" step="0.001" value={form.weight_gram} onChange={setField}/></label>
-          <label>عیار<input name="karat" type="number" min="0" step="0.01" value={form.karat} onChange={setField}/></label>
-          <label>نرخ هر گرم (ریال)<input name="gold_rate_irr_per_gram" type="number" min="0" value={form.gold_rate_irr_per_gram} onChange={setField}/></label>
-          <label>اجرت (ریال)<input name="labor_fee_irr" type="number" min="0" value={form.labor_fee_irr} onChange={setField}/></label>
-          <label>سود (درصد)<input name="profit_percent" type="number" min="0" step="0.001" value={form.profit_percent} onChange={setField}/></label>
-          <label>مالیات (درصد)<input name="tax_percent" type="number" min="0" step="0.001" value={form.tax_percent} onChange={setField}/></label>
-          <label>وضعیت انتشار<select name="status" value={form.status} onChange={setField}><option value="draft">پیش‌نویس</option><option value="active">فعال</option><option value="archived">بایگانی</option></select></label>
+          <label>نام محصول<Input name="name" value={form.name} onChange={setField} required maxLength="220"/></label>
+          <label>کد محصول / SKU<Input name="sku" value={form.sku} onChange={setField} required maxLength="100"/></label>
+          <label>نشانی انگلیسی (Slug)<Input name="slug" value={form.slug} onChange={setField} pattern="[a-z0-9]+(-[a-z0-9]+)*" required/></label>
+          <label>دسته‌بندی<Select name="category_id" value={form.category_id} onChange={setField} required><option value="">انتخاب کنید</option>{categories.map((item)=><option key={item.id} value={item.id}>{item.name}</option>)}</Select></label>
+          <label>قیمت نهایی (ریال)<Input name="price_irr" type="number" min="0" step="1" value={form.price_irr} onChange={setField} required/></label>
+          <label>موجودی<Input name="stock_quantity" type="number" min="0" step="1" value={form.stock_quantity} onChange={setField} required/></label>
+          <label>وزن (گرم)<Input name="weight_gram" type="number" min="0" step="0.001" value={form.weight_gram} onChange={setField}/></label>
+          <label>عیار<Input name="karat" type="number" min="0" step="0.01" value={form.karat} onChange={setField}/></label>
+          <label>نرخ هر گرم (ریال)<Input name="gold_rate_irr_per_gram" type="number" min="0" value={form.gold_rate_irr_per_gram} onChange={setField}/></label>
+          <label>اجرت (ریال)<Input name="labor_fee_irr" type="number" min="0" value={form.labor_fee_irr} onChange={setField}/></label>
+          <label>سود (درصد)<Input name="profit_percent" type="number" min="0" step="0.001" value={form.profit_percent} onChange={setField}/></label>
+          <label>مالیات (درصد)<Input name="tax_percent" type="number" min="0" step="0.001" value={form.tax_percent} onChange={setField}/></label>
+          <label>وضعیت انتشار<Select name="status" value={form.status} onChange={setField}><option value="draft">پیش‌نویس</option><option value="active">فعال</option><option value="archived">بایگانی</option></Select></label>
           <label className="admin-product-form__wide">توضیحات<textarea name="description" rows="3" value={form.description} onChange={setField}/></label>
-          <label>تصویر محصول (JPG، PNG یا WebP؛ حداکثر ۵ مگابایت)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event)=>setImageFile(event.target.files?.[0] || null)} /></label>
+          <label>تصویر محصول (JPG، PNG یا WebP؛ حداکثر ۵ مگابایت)<Input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event)=>setImageFile(event.target.files?.[0] || null)} /></label>
           <label className="admin-product-form__check"><input type="checkbox" name="is_featured" checked={form.is_featured} onChange={setField}/> نمایش در محصولات ویژه</label>
           <div className="admin-product-form__actions"><Button type="submit" disabled={saving}>{saving ? 'در حال ذخیره...' : editingId ? 'ذخیره تغییرات' : 'ثبت محصول'}</Button>{editingId && <Button variant="secondary" onClick={resetForm}>انصراف از ویرایش</Button>}</div>
         </form>
       </section>
       <section className="admin-products__panel">
-        <div className="admin-products__list-heading"><h2>فهرست محصولات</h2><input aria-label="جست‌وجوی محصولات" placeholder="جست‌وجو بر اساس نام یا کد" value={query} onChange={(event)=>setQuery(event.target.value)}/></div>
+        <div className="admin-products__list-heading"><h2>فهرست محصولات</h2><Input aria-label="جست‌وجوی محصولات" placeholder="جست‌وجو بر اساس نام یا کد" value={query} onChange={(event)=>setQuery(event.target.value)}/></div>
         {loading ? <p>در حال دریافت اطلاعات...</p> : <div className="admin-products__table-wrap"><table><thead><tr><th>محصول</th><th>دسته</th><th>قیمت (ریال)</th><th>موجودی</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>{filtered.map((product)=><tr key={product.id}><td><strong>{product.name}</strong><small>{product.sku}</small></td><td>{product.category_name}</td><td><bdi>{new Intl.NumberFormat('fa-IR').format(Number(product.price_irr))}</bdi></td><td>{product.stock_quantity}</td><td>{product.status === 'active' ? 'فعال' : product.status === 'archived' ? 'بایگانی' : 'پیش‌نویس'}</td><td><div className="admin-products__row-actions"><Button variant="secondary" onClick={()=>startEdit(product)}>ویرایش</Button><Button variant="ghost" onClick={()=>handleArchive(product)}>بایگانی</Button></div></td></tr>)}</tbody></table>{filtered.length===0&&<p className="admin-products__empty">محصولی ثبت نشده است.</p>}</div>}
       </section>
     </main>
