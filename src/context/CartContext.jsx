@@ -1,9 +1,10 @@
-import React,{createContext,useContext,useMemo,useState} from 'react';
+import React,{createContext,useContext,useEffect,useMemo,useState} from 'react';
 
 const CartContext=createContext(null);
 
 export function CartProvider({children}){
- const [items,setItems]=useState([]);
+ const [items,setItems]=useState(()=>{try{const saved=JSON.parse(window.localStorage.getItem('rozhin-cart')||'[]');return Array.isArray(saved)?saved.filter(item=>item?.product?.id&&Number.isInteger(item.quantity)&&item.quantity>0&&item.quantity<=99):[]}catch{return []}});
+ useEffect(()=>{try{window.localStorage.setItem('rozhin-cart',JSON.stringify(items))}catch{/* Storage may be unavailable; cart remains usable in memory. */}},[items]);
  const addToCart=product=>setItems(current=>{
   const existing=current.find(item=>item.product.id===product.id);
   return existing
