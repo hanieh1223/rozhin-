@@ -36,3 +36,7 @@ export function loginAdmin(identifier, password, csrfToken) {
 export function logoutAdmin(csrfToken) {
   return request('logout.php', { method: 'POST', csrfToken });
 }
+
+export function getAdminOverview() {
+  return request('overview.php');
+}
