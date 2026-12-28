@@ -104,15 +104,13 @@ export default function AccountOrdersPage() {
           </div>
         )}
 
-        {location.state?.createdOrder && (
+        {location.state?.paidOrder && (
           <p className="account-notice" role="status">
-            سفارش <bdi>{location.state.createdOrder.order_number}</bdi> ثبت شد.
-            مبلغ ثبت‌شده در سرور:
-            {' '}
-            <bdi>{formatRialAsToman(location.state.createdOrder.total_amount_irr)}</bdi>
-            {' '}تومان. این سفارش هنوز پرداخت نشده است.
+            پرداخت آزمایشی سفارش <bdi>{location.state.paidOrder}</bdi> با موفقیت ثبت شد.
+            این تراکنش واقعی نیست و وجهی جابه‌جا نشده است.
           </p>
         )}
+
 
         <h2>سفارش‌های من</h2>
         {loading ? (
