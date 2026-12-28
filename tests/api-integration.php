@@ -576,6 +576,11 @@ try {
     [$status, $session] = api('/customer/session.php', 'GET', null, null, $customerCookies);
     expect($status === 200 && empty($session['authenticated']), 'Deactivated customer session was not invalidated.');
 
+    $db->exec("UPDATE store_settings SET setting_value = '0' WHERE setting_key = 'commerce_demo_mode'");
+    [$status] = api('/customer/payment.php?order_id=' . $paymentOrderId, 'GET', null, null, $otherCustomerCookies);
+    $db->exec("UPDATE store_settings SET setting_value = '1' WHERE setting_key = 'commerce_demo_mode'");
+    expect($status === 503, 'Simulated payment remained available after demo mode was disabled.');
+
     fwrite(STDOUT, "PHP API integration checks passed.\n");
 } catch (Throwable $error) {
     fwrite(STDERR, $error->getMessage() . "\n");
