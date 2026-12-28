@@ -2,7 +2,7 @@ import {allProducts} from '../data/storeData.js';
 import {formatPrice} from '../utils/price.js';
 
 const API_BASE_URL=(import.meta.env.VITE_API_BASE_URL||'').trim().replace(/\/$/,'');
-const DEMO_PRODUCTS=allProducts;
+const DEMO_PRODUCTS=allProducts.map(product=>({...product,sku:product.id,available:true,weightGram:null,karat:null,laborFeeRial:null,description:''}));
 
 function toToman(rialValue){
  const rial=Number(rialValue);
@@ -12,7 +12,8 @@ function toToman(rialValue){
 
 function normalizeProduct(raw){
  const priceToman=toToman(raw.price_irr);
- const image=raw.image_path||'/img/mahsoljpg.jpg';
+ const imagePath=raw.image_path||'/img/mahsoljpg.jpg';
+ const image=/^https?:\\/\\//i.test(imagePath)?imagePath:imagePath.startsWith('/')?new URL(imagePath.replace(/^\\/+/,''),`${API_BASE_URL}/`).toString():new URL(imagePath,`${API_BASE_URL}/`).toString();
  return {
   id:String(raw.slug||raw.sku||raw.id),
   databaseId:raw.id,
