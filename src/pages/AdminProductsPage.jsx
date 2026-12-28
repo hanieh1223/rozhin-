@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import { getAdminSession } from '../services/adminService.js';
-import { archiveAdminProduct, getAdminProducts, saveAdminProduct } from '../services/adminProductService.js';
+import { archiveAdminProduct, getAdminProducts, saveAdminProduct, uploadAdminProductImage } from '../services/adminProductService.js';
 import { getCategories } from '../services/categoryService.js';
 import './admin-products.css';
 
@@ -14,6 +14,7 @@ export default function AdminProductsPage() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [imageFile, setImageFile] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
@@ -56,10 +57,11 @@ export default function AdminProductsPage() {
       setForm((current) => ({ ...current, name: value, slug }));
     }
   };
-  const resetForm = () => { setForm(EMPTY_FORM); setEditingId(null); };
+  const resetForm = () => { setForm(EMPTY_FORM); setEditingId(null); setImageFile(null); };
 
   function startEdit(product) {
     setEditingId(Number(product.id));
+    setImageFile(null);
     setForm({
       name:product.name || '', sku:product.sku || '', slug:product.slug || '',
       category_id:String(product.category_id || ''), description:product.description || '',
@@ -80,7 +82,9 @@ export default function AdminProductsPage() {
     const payload = { ...form, action: editingId ? 'update' : 'create', ...(editingId ? { id: editingId } : {}) };
     numericFields.forEach((key) => { if (payload[key] === '') payload[key] = null; });
     try {
-      await saveAdminProduct(payload, csrfToken);
+      const saved = await saveAdminProduct(payload, csrfToken);
+      const targetId = editingId || saved.id;
+      if (imageFile && targetId) await uploadAdminProductImage(targetId, imageFile, csrfToken);
       await load();
       setNotice(editingId ? 'تغییرات محصول ذخیره شد.' : 'محصول جدید ثبت شد.');
       resetForm();
@@ -124,6 +128,7 @@ export default function AdminProductsPage() {
           <label>مالیات (درصد)<input name="tax_percent" type="number" min="0" step="0.001" value={form.tax_percent} onChange={setField}/></label>
           <label>وضعیت انتشار<select name="status" value={form.status} onChange={setField}><option value="draft">پیش‌نویس</option><option value="active">فعال</option><option value="archived">بایگانی</option></select></label>
           <label className="admin-product-form__wide">توضیحات<textarea name="description" rows="3" value={form.description} onChange={setField}/></label>
+          <label>تصویر محصول (JPG، PNG یا WebP؛ حداکثر ۵ مگابایت)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event)=>setImageFile(event.target.files?.[0] || null)} /></label>
           <label className="admin-product-form__check"><input type="checkbox" name="is_featured" checked={form.is_featured} onChange={setField}/> نمایش در محصولات ویژه</label>
           <div className="admin-product-form__actions"><Button type="submit" disabled={saving}>{saving ? 'در حال ذخیره...' : editingId ? 'ذخیره تغییرات' : 'ثبت محصول'}</Button>{editingId && <Button variant="secondary" onClick={resetForm}>انصراف از ویرایش</Button>}</div>
         </form>
