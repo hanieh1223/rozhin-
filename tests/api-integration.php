@@ -70,6 +70,8 @@ try {
     expect($status === 401, 'Customer order history was accessible without authentication.');
     [$status] = api('/admin/overview.php', 'GET', null, null, $adminCookies);
     expect($status === 401, 'Administrator overview was accessible without authentication.');
+    [$status] = api('/admin/inventory.php', 'GET', null, null, $adminCookies);
+    expect($status === 401, 'Administrator inventory history was accessible without authentication.');
     [$status] = api('/customer/register.php', 'POST', [
         'full_name' => 'درخواست نامعتبر',
         'phone' => '09121111111',
@@ -272,6 +274,9 @@ try {
         'id' => $managedProductId,
     ], $adminLogin['csrf_token'] ?? null, $adminCookies);
     expect($status === 200 && !empty($archivedProduct['success']), 'Admin product archive API failed.');
+
+    [$status, $inventory] = api('/admin/inventory.php', 'GET', null, null, $adminCookies);
+    expect($status === 200 && count($inventory['data'] ?? []) >= 4, 'Admin inventory history did not return reservation and stock adjustment movements.');
 
     [$status, $overview] = api('/admin/overview.php', 'GET', null, null, $adminCookies);
     expect($status === 200 && ($overview['data']['total_orders'] ?? 0) >= 1, 'Admin overview API failed.');
