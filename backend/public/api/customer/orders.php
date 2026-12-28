@@ -111,8 +111,8 @@ try {
          FOR UPDATE"
     );
     $reserveStock = $db->prepare(
-        'UPDATE products SET stock_quantity = stock_quantity - :quantity
-         WHERE id = :id AND stock_quantity >= :quantity'
+        'UPDATE products SET stock_quantity = stock_quantity - :decrease_quantity
+         WHERE id = :id AND stock_quantity >= :minimum_quantity'
     );
     $addMovement = $db->prepare(
         "INSERT INTO inventory_movements
@@ -173,7 +173,7 @@ try {
         $product = $line['product'];
         $quantity = $line['quantity'];
 
-        $reserveStock->execute(['quantity' => $quantity, 'id' => $product['id']]);
+        $reserveStock->execute(['decrease_quantity' => $quantity, 'id' => $product['id'], 'minimum_quantity' => $quantity]);
         if ($reserveStock->rowCount() !== 1) {
             throw new DomainException('موجودی محصول در همین لحظه تغییر کرده است؛ سبد را دوباره بررسی کنید.');
         }
