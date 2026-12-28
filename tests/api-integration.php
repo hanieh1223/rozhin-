@@ -161,7 +161,8 @@ try {
     $snapshotQuery = $db->prepare('SELECT unit_price_irr, pricing_snapshot FROM order_items WHERE order_id=:id LIMIT 1');
     $snapshotQuery->execute(['id' => $orderId]);
     $orderSnapshot = $snapshotQuery->fetch();
-    expect((int) $orderSnapshot['unit_price_irr'] === 1250000 && ($orderSnapshot['pricing_snapshot'] ?? null) === null, 'Manual product price snapshot was not preserved correctly.');
+    $manualSnapshot = json_decode((string) ($orderSnapshot['pricing_snapshot'] ?? ''), true);
+    expect((int) $orderSnapshot['unit_price_irr'] === 1250000 && ($manualSnapshot['mode'] ?? '') === 'manual' && ($manualSnapshot['formula_version'] ?? '') === 'manual-v1', 'Manual product pricing snapshot was not preserved correctly.');
 
     $stock = $db->prepare('SELECT stock_quantity FROM products WHERE id = :id');
     $stock->execute(['id' => $productId]);
