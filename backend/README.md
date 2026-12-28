@@ -57,7 +57,7 @@ ROZHIN_ALLOWED_ORIGIN=http://localhost:5173
 
 - فرمان `npm run build` پوشه `dist` را می‌سازد؛ محتوای آن را در DocumentRoot یا زیرپوشه دامنه قرار دهید.
 - فایل `public/.htaccess` در زمان Build به ریشه `dist` کپی می‌شود و مسیرهای React Router را به `index.html` هدایت می‌کند؛ فایل‌ها و پوشه‌های واقعی، از جمله مسیر بک‌اند، از این قاعده مستثنا هستند.
-- ماژول Apache با نام `mod_rewrite` باید فعال باشد و تنظیمات میزبان اجازه استفاده از `.htaccess` را بدهد (معمولاً `AllowOverride All`؛ برای API همچنین `AllowOverride Options`).
+- ماژول Apache با نام `mod_rewrite` باید فعال باشد و تنظیمات میزبان اجازه استفاده از `.htaccess` را بدهد. برای `backend/public` حداقل `AllowOverride Options` و برای `backend/public/uploads/products` به‌دلیل قواعد `FilesMatch` و `Require all denied`، `AllowOverride Options AuthConfig` لازم است؛ در محیط توسعه می‌توان از `AllowOverride All` استفاده کرد.
 - پس از انتشار، مسیرهای مستقیم مانند `/shop`، `/product/slug`، `/account` و `/admin/login` را با Refresh مرورگر بررسی کنید.
 - اگر فرانت‌اند در زیرپوشه‌ای غیر از ریشه دامنه منتشر می‌شود، تنظیم `base` در Vite و مسیر API باید متناسب با همان زیرپوشه تنظیم شود؛ تنظیم فعلی برای ریشه دامنه است.
 
