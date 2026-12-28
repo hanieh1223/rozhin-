@@ -17,6 +17,10 @@ function expireUnpaidOrders(PDO $db, int $limit = 100): int
              WHERE status = 'awaiting_payment'
                AND reservation_expires_at IS NOT NULL
                AND reservation_expires_at <= NOW()
+               AND NOT EXISTS (
+                   SELECT 1 FROM payments
+                   WHERE payments.order_id = orders.id AND payments.status = 'successful'
+               )
              ORDER BY id ASC
              LIMIT {$limit}
              FOR UPDATE"
