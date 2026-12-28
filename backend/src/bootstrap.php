@@ -3,6 +3,11 @@ declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+header("Content-Security-Policy: frame-ancestors 'none'");
+header('Cache-Control: no-store, private');
 
 $localEnvironmentFile = __DIR__ . '/../.env';
 $localEnvironment = is_file($localEnvironmentFile) ? (parse_ini_file($localEnvironmentFile, false, INI_SCANNER_RAW) ?: []) : [];
