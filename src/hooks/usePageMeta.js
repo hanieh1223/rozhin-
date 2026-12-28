@@ -19,5 +19,5 @@ export default function usePageMeta(title,description,{robots='index,follow'}={}
   let canonical=document.head.querySelector('link[rel="canonical"]');
   if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical)}
   canonical.href=canonicalUrl;
- },[title,description]);
+ },[title,description,robots]);
 }
