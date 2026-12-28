@@ -8,7 +8,7 @@ function HeaderContent({about=false,cartCount=0}){
  const navigate=useNavigate(),close=()=>setMenuOpen(false);
  const items=[['روژین','/'],['فروشگاه','/shop'],['وبلاگ','/#articles'],['درباره ما','/about'],['تماس با ما','/#contact'],['حساب کاربری','/account']];
  const submitSearch=e=>{e.preventDefault();const q=search.trim();navigate(q?`/shop?q=${encodeURIComponent(q)}`:'/shop');close()};
- return <header className={`header site-header ${about?'site-header--about':''}`}>
+ return <><a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a><header className={`header site-header ${about?'site-header--about':''}`}>
   <IconButton className="mobile-menu-toggle" type="button" aria-label="باز و بسته کردن منو" aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?'×':'☰'}</IconButton>
   <nav id="primary-navigation" className={`main-nav ${menuOpen?'is-open':''}`} aria-label="منوی اصلی"><ul className="nav-links">{items.map(([label,to])=><li key={label}><Link to={to} onClick={close}>{label}</Link></li>)}</ul></nav>
   <div className="header-tools">
@@ -19,7 +19,7 @@ function HeaderContent({about=false,cartCount=0}){
    {!about&&<Link to="/cart" className="header-cart" aria-label={`سبد خرید، ${cartCount} محصول`}><CartIcon/>{cartCount>0&&<span className="header-cart__count">{cartCount}</span>}</Link>}
   </div>
   <Link to="/" className="site-logo" aria-label="صفحه اصلی روژین"><img className="img_heder_logo" src="/img/logo.png" alt="جواهرات روژین" width="112" height="68"/></Link>
- </header>;
+ </header></>;
 }
 export function HomeHeader({cartCount=0}){return <HeaderContent cartCount={cartCount}/>}
 export function AboutHeader(){return <HeaderContent about/>}
