@@ -156,6 +156,10 @@ try {
     ], $customerCsrf, $customerCookies);
     expect($status === 201 && ($created['order']['total_amount_irr'] ?? 0) === 3700000 && ($created['order']['shipping_cost_irr'] ?? 0) === 1200000, 'Customer order creation failed: HTTP ' . $status . ' ' . json_encode($created, JSON_UNESCAPED_UNICODE));
     $orderId = (int) $created['order']['id'];
+    $snapshotQuery = $db->prepare('SELECT unit_price_irr, pricing_snapshot FROM order_items WHERE order_id=:id LIMIT 1');
+    $snapshotQuery->execute(['id' => $orderId]);
+    $orderSnapshot = $snapshotQuery->fetch();
+    expect((int) $orderSnapshot['unit_price_irr'] === 1250000 && ($orderSnapshot['pricing_snapshot'] ?? null) === null, 'Manual product price snapshot was not preserved correctly.');
 
     $stock = $db->prepare('SELECT stock_quantity FROM products WHERE id = :id');
     $stock->execute(['id' => $productId]);
