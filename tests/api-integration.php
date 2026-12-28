@@ -129,6 +129,8 @@ try {
     [$status, $session] = api('/customer/session.php', 'GET', null, null, $customerCookies);
     expect($status === 200 && !empty($session['authenticated']) && !empty($session['csrf_token']), 'Customer session was not established after registration.');
     $customerCsrf = $session['csrf_token'];
+    [$status] = api('/customer/orders.php', 'POST', [], null, $customerCookies);
+    expect($status === 419, 'Customer order creation accepted a request without a CSRF token.');
 
     [$status, $created] = api('/customer/orders.php', 'POST', [
         'receiver_name' => 'کاربر آزمون',
