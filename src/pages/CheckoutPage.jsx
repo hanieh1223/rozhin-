@@ -7,6 +7,7 @@ import { formatPrice, parsePrice } from '../utils/price.js';
 import Button from '../components/ui/Button.jsx';
 import Input from '../components/ui/Input.jsx';
 import Textarea from '../components/ui/Textarea.jsx';
+import Select from '../components/ui/Select.jsx';
 import { HomeHeader } from '../components/SiteHeader.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
@@ -160,19 +161,20 @@ export default function CheckoutPage() {
               </label>
               <label className="checkout-wide">
                 روش ارسال
-                <select
+                <Select
                   name="shipping_method_id"
                   value={shippingMethodId}
                   onChange={(event) => setShippingMethodId(event.target.value)}
                   required
                   disabled={!shippingMethods.length}
                 >
+                  <option value="" disabled>انتخاب روش ارسال</option>
                   {shippingMethods.map((method) => (
                     <option key={method.id} value={method.id}>
                       {method.name} — {new Intl.NumberFormat('fa-IR').format(Number(method.fee_irr) / 10)} تومان
                     </option>
                   ))}
-                </select>
+                </Select>
                 <small>هزینه نهایی و شرایط ارسال در سرور دوباره بررسی می‌شود.</small>
               </label>
               <label>
