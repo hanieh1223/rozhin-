@@ -193,7 +193,7 @@ try {
         'phone' => '09120000000',
         'password' => 'CustomerPassword123!',
     ], $newCustomerSession['csrf_token'], $customerCookies);
-    expect($status === 200 && !empty($customerLogin['authenticated']), 'Customer could not log in again after logout.');
+    expect($status === 200 && !empty($customerLogin['success']), 'Customer could not log in again after logout.');
     [$status, $sessionAfterLogin] = api('/customer/session.php', 'GET', null, null, $customerCookies);
     expect($status === 200 && !empty($sessionAfterLogin['authenticated']), 'Customer session was not re-established after login.');
     $customerCsrf = $sessionAfterLogin['csrf_token'];
