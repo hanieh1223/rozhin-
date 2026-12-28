@@ -6,6 +6,8 @@ $name = getenv('ROZHIN_DB_NAME') ?: 'roz_hin_fresh';
 $user = getenv('ROZHIN_DB_USER') ?: 'root';
 $password = getenv('ROZHIN_DB_PASSWORD') ?: 'root';
 $dsn = sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', $host, $name);
+require_once dirname(__DIR__) . '/backend/src/pricing.php';
+
 $db = new PDO($dsn, $user, $password, [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -66,6 +68,20 @@ function api(string $path, string $method, ?array $payload, ?string $csrf, strin
 }
 
 try {
+    $pricingSettings = [
+        'gold_rate_18k_irr_per_gram' => '75000000',
+        'default_profit_percent' => '7',
+        'default_tax_percent' => '10',
+        'price_rounding_irr' => '1000',
+    ];
+    $overflowRejected = false;
+    try {
+        calculateProductPrice($db, ['weight_gram' => '1e308', 'karat' => 18], $pricingSettings);
+    } catch (DomainException $error) {
+        $overflowRejected = true;
+    }
+    expect($overflowRejected, 'Educational pricing must reject values that overflow numeric calculations.');
+
     [$status, $health] = api('/health.php', 'GET', null, null, $customerCookies);
     expect($status === 200 && ($health['database'] ?? '') === 'connected', 'Database health endpoint failed.');
     [$goldStatus, $goldRate] = api('/gold-price.php', 'GET', null, null, $customerCookies);
