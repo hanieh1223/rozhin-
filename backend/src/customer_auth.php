@@ -24,14 +24,19 @@ function startCustomerSession(): void
     session_start();
 
     $now = time();
-    if (
-        isset($_SESSION['customer_last_activity']) &&
-        $now - (int) $_SESSION['customer_last_activity'] > 1800
-    ) {
+    $idleExpired = isset($_SESSION['customer_last_activity']) &&
+        $now - (int) $_SESSION['customer_last_activity'] > 1800;
+    $absoluteExpired = isset($_SESSION['customer_created_at']) &&
+        $now - (int) $_SESSION['customer_created_at'] > 28800;
+
+    if ($idleExpired || $absoluteExpired) {
         $_SESSION = [];
         session_regenerate_id(true);
     }
 
+    if (empty($_SESSION['customer_created_at'])) {
+        $_SESSION['customer_created_at'] = $now;
+    }
     $_SESSION['customer_last_activity'] = $now;
 }
 
@@ -108,5 +113,6 @@ function establishCustomerSession(array $user): void
     $_SESSION['customer_phone'] = (string) $user['phone'];
     $_SESSION['customer_email'] = (string) ($user['email'] ?? '');
     $_SESSION['customer_csrf'] = bin2hex(random_bytes(32));
+    $_SESSION['customer_created_at'] = time();
     $_SESSION['customer_last_activity'] = time();
 }
