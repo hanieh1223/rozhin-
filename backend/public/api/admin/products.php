@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../../../src/admin_auth.php';
+require_once __DIR__ . '/../../../src/pricing.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if (!in_array($method, ['GET', 'POST'], true)) {
@@ -59,7 +60,8 @@ $sku = trim((string) ($payload['sku'] ?? ''));
 $slug = trim((string) ($payload['slug'] ?? ''));
 $categoryId = filter_var($payload['category_id'] ?? null, FILTER_VALIDATE_INT);
 $description = trim((string) ($payload['description'] ?? ''));
-$price = filter_var($payload['price_irr'] ?? null, FILTER_VALIDATE_INT);
+$manualPrice = filter_var($payload['price_irr'] ?? null, FILTER_VALIDATE_INT);
+$price = ($manualPrice === false || $manualPrice === null) ? 0 : (int) $manualPrice;
 $stock = filter_var($payload['stock_quantity'] ?? 0, FILTER_VALIDATE_INT);
 $weight = $payload['weight_gram'] ?? null;
 $karat = $payload['karat'] ?? null;
@@ -73,8 +75,8 @@ if (strlen($description) > 20000) respond(['error' => 'توضیحات محصول
 
 if ($name === '' || strlen($name) > 220 || $sku === '' || strlen($sku) > 100 ||
     $slug === '' || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) ||
-    !$categoryId || $price === false || $price === null || $price < 0 || $stock === false || $stock < 0 ||
-    !in_array($status, ['draft', 'active', 'archived'], true) || ($status === 'active' && $price < 1)) {
+    !$categoryId || $price < 0 || $stock === false || $stock < 0 ||
+    !in_array($status, ['draft', 'active', 'archived'], true) || ($status === 'active' && $price < 1 && (!is_numeric($weight) || (float)$weight <= 0 || !is_numeric($karat) || (float)$karat <= 0))) {
     respond(['error' => 'نام، کد، شناسه دسته، نشانی انگلیسی، قیمت و موجودی را بررسی کنید.'], 422);
 }
 foreach (['weight' => $weight, 'karat' => $karat, 'labor' => $labor, 'rate' => $rate, 'profit' => $profit, 'tax' => $tax] as $field => $value) {
@@ -89,6 +91,24 @@ $rate = ($rate === '' || $rate === null) ? null : (int) $rate;
 $profit = ($profit === '' || $profit === null) ? null : (float) $profit;
 $tax = ($tax === '' || $tax === null) ? null : (float) $tax;
 $isActive = $status === 'active' ? 1 : 0;
+
+try {
+    $priceCalculation = calculateProductPrice($db, [
+        'price_irr' => $price,
+        'weight_gram' => $weight,
+        'karat' => $karat,
+        'gold_rate_irr_per_gram' => $rate,
+        'labor_fee_irr' => $labor,
+        'profit_percent' => $profit,
+        'tax_percent' => $tax,
+    ]);
+    $price = (int) $priceCalculation['price_irr'];
+    if ($status === 'active' && $price < 1) {
+        respond(['error' => 'قیمت محاسبه‌شده محصول باید بیشتر از صفر باشد.'], 422);
+    }
+} catch (DomainException $error) {
+    respond(['error' => $error->getMessage()], 422);
+}
 
 try {
     $categoryCheck = $db->prepare('SELECT id FROM categories WHERE id = :id AND is_active = 1');
