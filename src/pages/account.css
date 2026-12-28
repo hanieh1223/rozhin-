@@ -3,3 +3,6 @@
 .account-order__payment{display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:max-content;max-width:100%;padding:8px 14px;border:1px solid var(--color-primary);border-radius:var(--radius-sm);color:var(--color-primary);font-weight:700;text-decoration:none;transition:background-color .2s ease,color .2s ease}
 .account-order__payment:hover{background:var(--color-primary);color:#fff}
 .account-order__payment:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
+
+.account-order__items{display:grid;gap:5px;margin:2px 0 0;padding:0 18px 0 0;color:var(--color-text-muted);font-size:13px;line-height:1.8}
+.account-order__items li{padding-inline-start:2px}
