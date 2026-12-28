@@ -1,6 +1,5 @@
 import React from 'react';
-import {useNavigate} from 'react-router-dom';
-import {Link,useParams} from 'react-router-dom';
+import {Link,useNavigate,useParams} from 'react-router-dom';
 import {allProducts} from '../data/storeData.js';
 import {useCart} from '../context/CartContext.jsx';
 import Button from '../components/ui/Button.jsx';
