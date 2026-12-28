@@ -142,6 +142,8 @@ try {
     [$status] = api('/customer/orders.php', 'POST', [], null, $customerCookies);
     expect($status === 419, 'Customer order creation accepted a request without a CSRF token.');
 
+    $shippingMethodId = (int) $db->query('SELECT id FROM shipping_methods WHERE is_active=1 ORDER BY sort_order,id LIMIT 1')->fetchColumn();
+    expect($shippingMethodId > 0, 'No active demo shipping method was seeded.');
     [$status, $created] = api('/customer/orders.php', 'POST', [
         'receiver_name' => 'کاربر آزمون',
         'receiver_phone' => '09120000000',
@@ -149,9 +151,10 @@ try {
         'city' => 'تهران',
         'postal_code' => '1234567890',
         'shipping_address' => 'خیابان آزمایش، پلاک ۱۲، واحد ۳',
+        'shipping_method_id' => $shippingMethodId,
         'items' => [['product_id' => $productId, 'quantity' => 2]],
     ], $customerCsrf, $customerCookies);
-    expect($status === 201 && ($created['order']['total_amount_irr'] ?? 0) === 2500000, 'Customer order creation failed: HTTP ' . $status . ' ' . json_encode($created, JSON_UNESCAPED_UNICODE));
+    expect($status === 201 && ($created['order']['total_amount_irr'] ?? 0) === 3700000 && ($created['order']['shipping_cost_irr'] ?? 0) === 1200000, 'Customer order creation failed: HTTP ' . $status . ' ' . json_encode($created, JSON_UNESCAPED_UNICODE));
     $orderId = (int) $created['order']['id'];
 
     $stock = $db->prepare('SELECT stock_quantity FROM products WHERE id = :id');
