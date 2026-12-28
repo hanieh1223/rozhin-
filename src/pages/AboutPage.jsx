@@ -1,24 +1,12 @@
-import React,{useState} from 'react';
+import React from 'react';
 import {Link} from 'react-router-dom';
 import {AboutHeader} from '../components/SiteHeader.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
-import Button from '../components/ui/Button.jsx';
-import Input from '../components/ui/Input.jsx';
-import FormField from '../components/ui/FormField.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
 import './about.css';
 
-const initialForm={name:'',family:'',nationalId:'',mobile:'',email:'',password:''};
-
 export default function AboutPage(){
- const [formData,setFormData]=useState(initialForm);
- const [notice,setNotice]=useState('');
  usePageMeta('درباره روژین | جواهرات روژین','با تاریخچه، ارزش‌ها و مسیر فعالیت مجموعه جواهرات روژین آشنا شوید.');
- const update=field=>event=>{setFormData(v=>({...v,[field]:event.target.value}));setNotice('')};
- const submit=event=>{
-  event.preventDefault();
-  setNotice('فرم از نظر ظاهری و اولیه بررسی شد؛ ثبت‌نام واقعی پس از راه‌اندازی سرویس امن حساب کاربری فعال می‌شود.');
- };
  return <div className="about-page" dir="rtl">
   <AboutHeader/>
   <main id="main-content">
@@ -55,17 +43,8 @@ export default function AboutPage(){
     </div>
    </section>
    <section id="register" className="about-register page-container" aria-labelledby="register-title">
-    <div className="about-register__intro"><span className="about-eyebrow">همراه روژین باشید</span><h2 id="register-title">ایجاد حساب کاربری</h2><p>این فرم در حال حاضر صرفاً نمایشی است. ثبت‌نام و ذخیره اطلاعات پس از راه‌اندازی بک‌اند امن فعال خواهد شد.</p></div>
-    <form className="about-register__form" onSubmit={submit}>
-     <FormField id="flname" label="نام" required><Input id="flname" name="name" autoComplete="given-name" placeholder="نام" value={formData.name} onChange={update('name')} required/></FormField>
-     <FormField id="family" label="نام خانوادگی" required><Input id="family" name="family" autoComplete="family-name" placeholder="نام خانوادگی" value={formData.family} onChange={update('family')} required/></FormField>
-     <FormField id="code" label="کد ملی" required><Input id="code" name="nationalId" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} placeholder="۱۰ رقم" value={formData.nationalId} onChange={update('nationalId')} required/></FormField>
-     <FormField id="mobile" label="شماره موبایل" required><Input id="mobile" name="mobile" autoComplete="tel" inputMode="tel" pattern="09[0-9]{9}" maxLength={11} placeholder="09xxxxxxxxx" value={formData.mobile} onChange={update('mobile')} required/></FormField>
-     <FormField id="email" label="ایمیل" required><Input id="email" name="email" type="email" autoComplete="email" placeholder="name@example.com" value={formData.email} onChange={update('email')} required/></FormField>
-     <FormField id="pwd" label="رمز عبور" required><Input id="pwd" name="password" type="password" autoComplete="new-password" minLength={8} placeholder="حداقل ۸ کاراکتر" value={formData.password} onChange={update('password')} required/></FormField>
-     <div className="about-register__actions"><Button type="submit">بررسی فرم</Button></div>
-     {notice&&<p className="about-register__notice" role="status">{notice}</p>}
-    </form>
+    <div className="about-register__intro"><span className="about-eyebrow">همراه روژین باشید</span><h2 id="register-title">حساب کاربری روژین</h2><p>برای ثبت سفارش، پیگیری خریدها و مدیریت اطلاعات حساب، وارد حساب کاربری شوید یا حساب تازه‌ای بسازید.</p></div>
+    <div className="about-register__cta"><p>حساب کاربری شما از مسیر امن و مستقل فروشگاه مدیریت می‌شود.</p><Link className="about-primary-link" to="/account">ورود یا ایجاد حساب</Link></div>
    </section>
   </main>
   <SiteFooter/>
