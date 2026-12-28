@@ -21,10 +21,11 @@ $allowedOrigin = trim(setting('ROZHIN_ALLOWED_ORIGIN'));
 $requestOrigin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
 if ($allowedOrigin !== '' && hash_equals($allowedOrigin, $requestOrigin)) {
     header('Access-Control-Allow-Origin: ' . $allowedOrigin);
+    header('Access-Control-Allow-Credentials: true');
     header('Vary: Origin');
 }
-header('Access-Control-Allow-Methods: GET, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, X-CSRF-Token');
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
     http_response_code(204);
