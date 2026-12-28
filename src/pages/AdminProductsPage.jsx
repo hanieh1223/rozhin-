@@ -88,7 +88,20 @@ export default function AdminProductsPage() {
     try {
       const saved = await saveAdminProduct(payload, csrfToken);
       const targetId = editingId || saved.id;
-      if (imageFile && targetId) await uploadAdminProductImage(targetId, imageFile, csrfToken);
+      if (!targetId) throw new Error('محصول ذخیره شد اما شناسه آن از سرور دریافت نشد؛ فهرست را تازه‌سازی کنید.');
+      // Persist the new ID before uploading its image. If upload fails, retrying
+      // the form updates the same product instead of creating a duplicate.
+      setEditingId(Number(targetId));
+      if (imageFile) {
+        try {
+          await uploadAdminProductImage(targetId, imageFile, csrfToken);
+        } catch (uploadError) {
+          await load();
+          setError(uploadError.message);
+          setNotice('اطلاعات محصول ذخیره شد، اما تصویر بارگذاری نشد. می‌توانید تصویر را دوباره انتخاب و ذخیره کنید.');
+          return;
+        }
+      }
       await load();
       setNotice(editingId ? 'تغییرات محصول ذخیره شد.' : 'محصول جدید ثبت شد.');
       resetForm();
@@ -139,7 +152,7 @@ export default function AdminProductsPage() {
       </section>
       <section className="admin-products__panel">
         <div className="admin-products__list-heading"><h2>فهرست محصولات</h2><Input aria-label="جست‌وجوی محصولات" placeholder="جست‌وجو بر اساس نام یا کد" value={query} onChange={(event)=>setQuery(event.target.value)}/></div>
-        {loading ? <p>در حال دریافت اطلاعات...</p> : <div className="admin-products__table-wrap"><table><thead><tr><th>محصول</th><th>دسته</th><th>قیمت (ریال)</th><th>موجودی</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>{filtered.map((product)=><tr key={product.id}><td><strong>{product.name}</strong><small>{product.sku}</small></td><td>{product.category_name}</td><td><bdi>{new Intl.NumberFormat('fa-IR').format(Number(product.price_irr))}</bdi></td><td>{product.stock_quantity}</td><td>{product.status === 'active' ? 'فعال' : product.status === 'archived' ? 'بایگانی' : 'پیش‌نویس'}</td><td><div className="admin-products__row-actions"><Button variant="secondary" onClick={()=>startEdit(product)}>ویرایش</Button><Button variant="ghost" onClick={()=>handleArchive(product)}>بایگانی</Button></div></td></tr>)}</tbody></table>{filtered.length===0&&<p className="admin-products__empty">محصولی ثبت نشده است.</p>}</div>}
+        {loading ? <p>در حال دریافت اطلاعات...</p> : <div className="admin-products__table-wrap"><table><thead><tr><th>محصول</th><th>دسته</th><th>قیمت (ریال)</th><th>موجودی</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>{filtered.map((product)=><tr key={product.id}><td><strong>{product.name}</strong><small>{product.sku}</small></td><td>{product.category_name}</td><td><bdi>{new Intl.NumberFormat('fa-IR').format(Number(product.price_irr))}</bdi></td><td>{product.stock_quantity}</td><td>{product.status === 'active' ? 'فعال' : product.status === 'archived' ? 'بایگانی' : 'پیش‌نویس'}</td><td><div className="admin-products__row-actions"><Button variant="secondary" onClick={()=>startEdit(product)}>ویرایش</Button>{product.status !== 'archived' && <Button variant="ghost" onClick={()=>handleArchive(product)}>بایگانی</Button>}</div></td></tr>)}</tbody></table>{filtered.length===0&&<p className="admin-products__empty">محصولی ثبت نشده است.</p>}</div>}
       </section>
     </main>
   );
