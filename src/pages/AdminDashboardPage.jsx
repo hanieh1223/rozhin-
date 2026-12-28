@@ -85,15 +85,15 @@ export default function AdminDashboardPage() {
         <section className="admin-welcome">
           <p className="admin-eyebrow">ROZHIN JEWELRY</p>
           <h2>به پنل مدیریت روژین خوش آمدید</h2>
-          <p>مدیریت محصولات، دسته‌بندی‌ها، سفارش‌ها، مشتریان و گردش موجودی از این پنل در دسترس است.</p>
+          <p>مدیریت محصولات، قیمت‌گذاری آموزشی، سفارش‌ها، مشتریان، ارسال آزمایشی و گردش موجودی از این پنل در دسترس است. پرداخت‌ها و نرخ‌های این نسخه شبیه‌سازی شده‌اند.</p>
         </section>
         <section className="admin-overview-grid" aria-label="آمار فروشگاه">
           <article><span>محصولات فعال</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(overview.active_products) : '—'}</strong><small>محصولات قابل نمایش در فروشگاه</small></article>
           <article><span>مشتریان</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(overview.customers) : '—'}</strong><small>حساب‌های ثبت‌شده</small></article>
           <article><span>کل سفارش‌ها</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(overview.total_orders) : '—'}</strong><small>{overview ? new Intl.NumberFormat('fa-IR').format(overview.today_orders) + ' سفارش امروز' : 'در حال دریافت آمار'}</small></article>
           <article><span>در انتظار پرداخت</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(overview.awaiting_payment) : '—'}</strong><small>رزروهای منتظر پرداخت</small></article>
-          <article><span>سفارش‌های پرداخت‌شده</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(overview.paid_orders) : '—'}</strong><small>دارای تراکنش موفق ثبت‌شده</small></article>
-          <article><span>مجموع پرداخت موفق</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(Math.round(overview.paid_revenue_irr / 10)) + ' تومان' : '—'}</strong><small>بر اساس رکوردهای پرداخت موفق</small></article>
+          <article><span>سفارش‌های پرداخت آزمایشی</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(overview.paid_orders) : '—'}</strong><small>دارای تراکنش موفق ثبت‌شده</small></article>
+          <article><span>مجموع پرداخت آزمایشی موفق</span><strong>{overview ? new Intl.NumberFormat('fa-IR').format(Math.round(overview.paid_revenue_irr / 10)) + ' تومان' : '—'}</strong><small>بر اساس تراکنش‌های شبیه‌سازی‌شده موفق</small></article>
         </section>
       </section>
     </main>
