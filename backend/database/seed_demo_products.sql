@@ -50,6 +50,17 @@ SELECT c.id, 'RZ-DEMO-005', 'demo-gold-band', 'حلقه طلای ظریف',
 FROM categories c WHERE c.slug='ring-band'
 ON DUPLICATE KEY UPDATE sku=VALUES(sku);
 
+UPDATE products
+SET image_path = CASE sku
+    WHEN 'RZ-DEMO-001' THEN '/img/halghe.jpg'
+    WHEN 'RZ-DEMO-002' THEN '/img/dastband.jpg'
+    WHEN 'RZ-DEMO-003' THEN '/img/nimset.jpg'
+    WHEN 'RZ-DEMO-004' THEN '/img/cervis.jpg'
+    WHEN 'RZ-DEMO-005' THEN '/img/angoshtar.jpg'
+    ELSE image_path
+END
+WHERE sku IN ('RZ-DEMO-001','RZ-DEMO-002','RZ-DEMO-003','RZ-DEMO-004','RZ-DEMO-005');
+
 INSERT INTO inventory_movements
 (product_id, movement_type, quantity_change, description, reference_type, reference_id)
 SELECT p.id, 'in', p.stock_quantity, 'موجودی اولیه داده‌های نمونه دانشگاهی',
