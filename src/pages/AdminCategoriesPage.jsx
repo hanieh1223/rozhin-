@@ -4,9 +4,10 @@ import Button from '../components/ui/Button.jsx';import Input from '../component
 import {getAdminSession} from '../services/adminService.js';
 import {archiveAdminCategory,getAdminCategories,saveAdminCategory} from '../services/adminCategoryService.js';
 import './admin-products.css';
+import usePageMeta from '../hooks/usePageMeta.js';
 
 const EMPTY={name:'',slug:'',description:'',parent_id:'',sort_order:'0',is_active:true};
-export default function AdminCategoriesPage(){
+export default function AdminCategoriesPage(){usePageMeta('مدیریت دسته‌بندی‌ها | روژین','مدیریت دسته‌بندی‌های فروشگاه روژین.',{robots:'noindex,nofollow'});
  const [rows,setRows]=useState([]),[csrf,setCsrf]=useState(''),[form,setForm]=useState(EMPTY),[editing,setEditing]=useState(null),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  async function load(){const [session,categories]=await Promise.all([getAdminSession(),getAdminCategories()]);if(!session.authenticated)throw new Error('نشست مدیر معتبر نیست؛ دوباره وارد شوید.');setCsrf(session.csrf_token||'');setRows(categories);}
  async function retryLoad(){setLoading(true);setError('');try{await load()}catch(e){setError(e.message)}finally{setLoading(false)}}
