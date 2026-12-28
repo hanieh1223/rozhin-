@@ -56,6 +56,16 @@ if (!$orderId || $orderId < 1 ||
 try {
     $db->beginTransaction();
 
+    // Verify ownership before looking up an idempotency key; otherwise a key
+    // observed from another customer's request could disclose that payment.
+    $lockOrder = $db->prepare(
+        'SELECT id, order_number, total_amount_irr, status, reservation_expires_at
+         FROM orders WHERE id = :id AND user_id = :user_id FOR UPDATE'
+    );
+    $lockOrder->execute(['id' => $orderId, 'user_id' => $customer['id']]);
+    $order = $lockOrder->fetch();
+    if (!$order) throw new DomainException('سفارش پیدا نشد.');
+
     $existingPayment = $db->prepare(
         'SELECT id, order_id, status, transaction_id, amount_irr, gateway_response
          FROM payments WHERE idempotency_key = :key LIMIT 1'
@@ -78,14 +88,6 @@ try {
             ],
         ]);
     }
-
-    $lockOrder = $db->prepare(
-        'SELECT id, order_number, total_amount_irr, status, reservation_expires_at
-         FROM orders WHERE id = :id AND user_id = :user_id FOR UPDATE'
-    );
-    $lockOrder->execute(['id' => $orderId, 'user_id' => $customer['id']]);
-    $order = $lockOrder->fetch();
-    if (!$order) throw new DomainException('سفارش پیدا نشد.');
     if ($order['status'] !== 'awaiting_payment' ||
         empty($order['reservation_expires_at']) ||
         strtotime((string) $order['reservation_expires_at']) <= time()) {
