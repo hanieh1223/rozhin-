@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../../src/customer_auth.php';
 require_once __DIR__ . '/../../../src/order_reservations.php';
+require_once __DIR__ . '/../../../src/pricing.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if (!in_array($method, ['GET', 'POST'], true)) {
@@ -103,9 +104,12 @@ try {
 
     ksort($quantities, SORT_NUMERIC);
     $subtotal = 0;
+    $taxTotal = 0;
     $lines = [];
+    $pricingSettings = getStoreSettings($db);
     $selectProduct = $db->prepare(
-        "SELECT id, sku, name, price_irr, weight_gram, karat, stock_quantity
+        "SELECT id, sku, name, price_irr, weight_gram, karat, gold_rate_irr_per_gram,
+               labor_fee_irr, profit_percent, tax_percent, stock_quantity
          FROM products
          WHERE id = :id AND status = 'active' AND is_active = 1
          FOR UPDATE"
@@ -130,7 +134,8 @@ try {
             throw new DomainException('موجودی محصول «' . $product['name'] . '» کافی نیست.');
         }
 
-        $unitPrice = (int) $product['price_irr'];
+        $calculation = calculateProductPrice($db, $product, $pricingSettings);
+        $unitPrice = (int) $calculation['price_irr'];
         if ($unitPrice < 1 || $unitPrice > intdiv(PHP_INT_MAX, $quantity)) {
             throw new DomainException('قیمت یکی از محصولات معتبر نیست.');
         }
@@ -139,39 +144,85 @@ try {
             throw new DomainException('مبلغ سفارش خارج از محدوده مجاز است.');
         }
         $subtotal += $lineTotal;
-        $lines[] = ['product' => $product, 'quantity' => $quantity, 'total' => $lineTotal];
+        $taxTotal += (int) $calculation['tax_irr'] * $quantity;
+        if ($calculation['mode'] === 'formula') {
+            $updatePrice = $db->prepare('UPDATE products SET price_irr = :price WHERE id = :id');
+            $updatePrice->execute(['price' => $unitPrice, 'id' => $product['id']]);
+        }
+        $lines[] = [
+            'product' => $product,
+            'quantity' => $quantity,
+            'total' => $lineTotal,
+            'calculation' => $calculation,
+        ];
     }
+
+    $shippingMethodId = filter_var($data['shipping_method_id'] ?? null, FILTER_VALIDATE_INT);
+    if (!$shippingMethodId || $shippingMethodId < 1) {
+        $shippingMethod = $db->query(
+            'SELECT id, name, fee_irr, free_shipping_threshold_irr
+             FROM shipping_methods WHERE is_active = 1 ORDER BY sort_order, id LIMIT 1'
+        )->fetch();
+    } else {
+        $selectShipping = $db->prepare(
+            'SELECT id, name, fee_irr, free_shipping_threshold_irr
+             FROM shipping_methods WHERE id = :id AND is_active = 1 LIMIT 1'
+        );
+        $selectShipping->execute(['id' => $shippingMethodId]);
+        $shippingMethod = $selectShipping->fetch();
+    }
+    if (!$shippingMethod) {
+        throw new DomainException('روش ارسال انتخاب‌شده معتبر نیست یا در دسترس نیست.');
+    }
+    $shippingCost = (int) $shippingMethod['fee_irr'];
+    if ($shippingMethod['free_shipping_threshold_irr'] !== null &&
+        $subtotal >= (int) $shippingMethod['free_shipping_threshold_irr']) {
+        $shippingCost = 0;
+    }
+    if ($subtotal > PHP_INT_MAX - $shippingCost) {
+        throw new DomainException('مبلغ کل سفارش خارج از محدوده مجاز است.');
+    }
+    $orderTotal = $subtotal + $shippingCost;
 
     $orderNumber = 'RZ' . date('ymd') . strtoupper(bin2hex(random_bytes(4)));
     $insertOrder = $db->prepare(
         "INSERT INTO orders
-         (user_id, order_number, receiver_name, receiver_phone, shipping_address, postal_code,
-          subtotal_irr, shipping_cost_irr, discount_irr, tax_irr, total_amount_irr, status, reservation_expires_at)
-         VALUES (:user_id, :order_number, :name, :phone, :address, :postal,
-                 :subtotal, 0, 0, 0, :total, 'awaiting_payment', DATE_ADD(NOW(), INTERVAL 30 MINUTE))"
+         (user_id, shipping_method_id, shipping_method_name, order_number, receiver_name, receiver_phone,
+          shipping_address, postal_code, subtotal_irr, shipping_cost_irr, discount_irr, tax_irr,
+          total_amount_irr, status, reservation_expires_at)
+         VALUES (:user_id, :shipping_method_id, :shipping_method_name, :order_number, :name, :phone,
+                 :address, :postal, :subtotal, :shipping_cost, 0, :tax, :total,
+                 'awaiting_payment', DATE_ADD(NOW(), INTERVAL 30 MINUTE))"
     );
     $insertOrder->execute([
         'user_id' => $customer['id'],
+        'shipping_method_id' => $shippingMethod['id'],
+        'shipping_method_name' => $shippingMethod['name'],
         'order_number' => $orderNumber,
         'name' => $name,
         'phone' => $phone,
         'address' => $province . '، ' . $city . '، ' . $address,
         'postal' => $postal,
         'subtotal' => $subtotal,
-        'total' => $subtotal,
+        'shipping_cost' => $shippingCost,
+        'tax' => $taxTotal,
+        'total' => $orderTotal,
     ]);
     $orderId = (int) $db->lastInsertId();
 
     $insertItem = $db->prepare(
         'INSERT INTO order_items
          (order_id, product_id, product_name, sku, gold_weight_gram, gold_purity,
-          quantity, unit_price_irr, total_price_irr)
-         VALUES (:order_id, :product_id, :name, :sku, :weight, :karat, :quantity, :price, :total)'
+          quantity, unit_price_irr, total_price_irr, metal_value_irr, labor_fee_irr,
+          profit_irr, tax_irr, pricing_snapshot)
+         VALUES (:order_id, :product_id, :name, :sku, :weight, :karat, :quantity, :price,
+                 :total, :metal, :labor, :profit, :tax, :snapshot)'
     );
 
     foreach ($lines as $line) {
         $product = $line['product'];
         $quantity = $line['quantity'];
+        $calculation = $line['calculation'];
 
         $reserveStock->execute(['decrease_quantity' => $quantity, 'id' => $product['id'], 'minimum_quantity' => $quantity]);
         if ($reserveStock->rowCount() !== 1) {
@@ -195,6 +246,11 @@ try {
             'quantity' => $quantity,
             'price' => $product['price_irr'],
             'total' => $line['total'],
+            'metal' => $calculation['metal_value_irr'],
+            'labor' => $calculation['labor_fee_irr'],
+            'profit' => $calculation['profit_irr'],
+            'tax' => $calculation['tax_irr'],
+            'snapshot' => json_encode($calculation, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         ]);
     }
 
@@ -204,7 +260,10 @@ try {
         'order' => [
             'id' => $orderId,
             'order_number' => $orderNumber,
-            'total_amount_irr' => $subtotal,
+            'subtotal_irr' => $subtotal,
+            'shipping_cost_irr' => $shippingCost,
+            'total_amount_irr' => $orderTotal,
+            'shipping_method_name' => $shippingMethod['name'],
             'status' => 'awaiting_payment',
         ],
     ], 201);
