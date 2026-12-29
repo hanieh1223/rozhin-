@@ -49,7 +49,7 @@ ROZHIN_ALLOWED_ORIGIN=http://localhost:5173
 
 ## اتصال React به API
 
-- اگر پروژه در `C:/wamp64/www/rozhin` است، آدرس API معمولاً `http://localhost/rozhin/backend/public` است.
+- اگر پروژه در `C:/wamp64/www/rozhin-new` است، آدرس API معمولاً `http://localhost/rozhin-new/backend/public` است.
 - در ریشه پروژه، `.env.example` را به `.env.local` کپی کنید و مقدار `VITE_API_BASE_URL` را روی آدرس بالا بگذارید.
 - پس از تغییر `.env.local`، Vite را متوقف و دوباره اجرا کنید.
 - پوشه `backend/public` باید از طریق Apache قابل دسترسی باشد؛ فایل `.htaccess` آن فهرست‌شدن محتوای پوشه را غیرفعال می‌کند.
