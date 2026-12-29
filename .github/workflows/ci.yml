@@ -29,6 +29,8 @@ jobs:
         image: ${{ matrix.database.image }}
         env:
           MYSQL_ROOT_PASSWORD: root
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_ROOT_HOST: '%'
         ports:
           - ${{ matrix.database.host_port }}:3306
         options: >-
