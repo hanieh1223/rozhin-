@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# Private customer and administrator routes are not public search results.
+Disallow: /admin/
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+Disallow: /payment/
