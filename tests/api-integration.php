@@ -3,9 +3,10 @@ declare(strict_types=1);
 
 $host = getenv('ROZHIN_DB_HOST') ?: '127.0.0.1';
 $name = getenv('ROZHIN_DB_NAME') ?: 'roz_hin_fresh';
+$port = getenv('ROZHIN_DB_PORT') ?: '3306';
 $user = getenv('ROZHIN_DB_USER') ?: 'root';
 $password = getenv('ROZHIN_DB_PASSWORD') ?: 'root';
-$dsn = sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', $host, $name);
+$dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $port, $name);
 require_once dirname(__DIR__) . '/backend/src/pricing.php';
 
 $db = new PDO($dsn, $user, $password, [
