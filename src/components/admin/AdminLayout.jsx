@@ -28,8 +28,9 @@ export default function AdminLayout() {
 
   return (
     <div className="admin-layout" dir="rtl">
+      <a className="admin-skip-link" href="#admin-content">رفتن به محتوای اصلی</a>
       <aside className="admin-sidebar">
-        <Link className="admin-sidebar__brand" to="/">
+        <Link className="admin-sidebar__brand" to="/" aria-label="روژین، بازگشت به فروشگاه">
           <span className="admin-sidebar__brand-name">ROZHIN</span>
           <span className="admin-sidebar__brand-caption">پنل مدیریت فروشگاه</span>
         </Link>
@@ -45,9 +46,9 @@ export default function AdminLayout() {
             </NavLink>
           ))}
         </nav>
-        <Link className="admin-sidebar__store" to="/shop">مشاهده فروشگاه</Link>
+        <Link className="admin-sidebar__store" to="/shop">مشاهده فروشگاه <span aria-hidden="true">←</span></Link>
       </aside>
-      <div className="admin-layout__content">
+      <div className="admin-layout__content" id="admin-content" tabIndex="-1">
         <Outlet />
       </div>
     </div>
