@@ -55,12 +55,15 @@ function database(): PDO
     $name = trim(setting('ROZHIN_DB_NAME'));
     $user = setting('ROZHIN_DB_USER');
     $password = setting('ROZHIN_DB_PASSWORD');
+    $portValue = trim(setting('ROZHIN_DB_PORT'));
+    $port = $portValue === '' ? 3306 : filter_var($portValue, FILTER_VALIDATE_INT);
 
-    if ($host === '' || $name === '' || $user === '') {
+    if ($host === '' || $name === '' || $user === '' ||
+        $port === false || $port < 1 || $port > 65535) {
         throw new RuntimeException('Database environment is not configured.');
     }
 
-    $dsn = sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', $host, $name);
+    $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $host, $port, $name);
     $connection = new PDO($dsn, $user, $password, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
