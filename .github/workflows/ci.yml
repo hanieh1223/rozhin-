@@ -53,28 +53,28 @@ jobs:
           MYSQL_PWD: root
         run: |
           mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot -e "CREATE DATABASE roz_hin_fresh CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE DATABASE roz_hin_upgrade CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-          mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/schema.sql
-          mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/seed_categories.sql
-          mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/seed_demo_commerce.sql
-          mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/seed_demo_products.sql
-          mysql -h 127.0.0.1 -uroot roz_hin_fresh < backend/database/seed_demo_products.sql
-          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < tests/legacy-schema.sql
-          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_expand_store_schema.sql
-          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_add_product_featured_flag.sql
-          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_demo_commerce.sql
-          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_add_order_reservation_expiry.sql
-          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/schema.sql
-          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/seed_categories.sql
-          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/seed_demo_commerce.sql
-          mysql -h 127.0.0.1 -uroot roz_hin_upgrade < backend/database/seed_demo_products.sql
-          fresh_tables=$(mysql -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='roz_hin_fresh' AND table_type='BASE TABLE'")
-          upgrade_tables=$(mysql -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='roz_hin_upgrade' AND table_type='BASE TABLE'")
-          fresh_categories=$(mysql -h 127.0.0.1 -uroot roz_hin_fresh -Nse "SELECT COUNT(*) FROM categories")
-          demo_products=$(mysql -h 127.0.0.1 -uroot roz_hin_fresh -Nse "SELECT COUNT(*) FROM products WHERE sku LIKE 'RZ-DEMO-%' AND status='active' AND is_active=1")
-          demo_movements=$(mysql -h 127.0.0.1 -uroot roz_hin_fresh -Nse "SELECT COUNT(*) FROM inventory_movements WHERE reference_type='demo_seed'")
-          demo_images=$(mysql -h 127.0.0.1 -uroot roz_hin_fresh -Nse "SELECT COUNT(*) FROM products WHERE sku LIKE 'RZ-DEMO-%' AND image_path LIKE '/img/%'")
-          demo_rate=$(mysql -h 127.0.0.1 -uroot roz_hin_fresh -Nse "SELECT setting_value FROM store_settings WHERE setting_key='gold_rate_18k_irr_per_gram'")
-          preserved_product=$(mysql -h 127.0.0.1 -uroot roz_hin_upgrade -Nse "SELECT COUNT(*) FROM products WHERE sku='LEG-001' AND status='active' AND is_featured=0 AND stock_quantity=3")
+          mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_fresh < backend/database/schema.sql
+          mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_fresh < backend/database/seed_categories.sql
+          mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_fresh < backend/database/seed_demo_commerce.sql
+          mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_fresh < backend/database/seed_demo_products.sql
+          mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_fresh < backend/database/seed_demo_products.sql
+          mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_upgrade < tests/legacy-schema.sql
+          mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_expand_store_schema.sql
+          mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_add_product_featured_flag.sql
+          mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_demo_commerce.sql
+          mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_upgrade < backend/database/migrations/2026_12_28_add_order_reservation_expiry.sql
+          mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_upgrade < backend/database/schema.sql
+          mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_upgrade < backend/database/seed_categories.sql
+          mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_upgrade < backend/database/seed_demo_commerce.sql
+          mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_upgrade < backend/database/seed_demo_products.sql
+          fresh_tables=$(mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='roz_hin_fresh' AND table_type='BASE TABLE'")
+          upgrade_tables=$(mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='roz_hin_upgrade' AND table_type='BASE TABLE'")
+          fresh_categories=$(mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_fresh -Nse "SELECT COUNT(*) FROM categories")
+          demo_products=$(mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_fresh -Nse "SELECT COUNT(*) FROM products WHERE sku LIKE 'RZ-DEMO-%' AND status='active' AND is_active=1")
+          demo_movements=$(mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_fresh -Nse "SELECT COUNT(*) FROM inventory_movements WHERE reference_type='demo_seed'")
+          demo_images=$(mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_fresh -Nse "SELECT COUNT(*) FROM products WHERE sku LIKE 'RZ-DEMO-%' AND image_path LIKE '/img/%'")
+          demo_rate=$(mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_fresh -Nse "SELECT setting_value FROM store_settings WHERE setting_key='gold_rate_18k_irr_per_gram'")
+          preserved_product=$(mysql -h 127.0.0.1 -P ${{ matrix.database.host_port }} -uroot roz_hin_upgrade -Nse "SELECT COUNT(*) FROM products WHERE sku='LEG-001' AND status='active' AND is_featured=0 AND stock_quantity=3")
           test "$fresh_tables" = "19"
           test "$upgrade_tables" = "19"
           test "$fresh_categories" = "5"
