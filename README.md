@@ -37,7 +37,7 @@
 2. در WAMP یک دیتابیس MySQL بسازید.
 3. برای دیتابیس تازه، به‌ترتیب `backend/database/schema.sql`، `backend/database/seed_categories.sql`، `backend/database/seed_demo_commerce.sql` و `backend/database/seed_demo_products.sql` را در phpMyAdmin اجرا کنید. این دو Seed آخر تنظیمات و محصولات فرضی پروژه دانشگاهی را ثبت می‌کنند. برای ارتقای دیتابیس قبلی، دستورالعمل مهاجرت در `backend/README.md` را دنبال کنید.
 4. `backend/.env.example` را به `backend/.env` کپی کنید و تنظیمات دیتابیس و origin را وارد کنید.
-5. فایل ریشه `.env.example` را به `.env.local` کپی کنید و مقدار `VITE_API_BASE_URL` را روی مسیر API قرار دهید؛ نمونه: `http://localhost/rozhin/backend/public`.
+5. فایل ریشه `.env.example` را به `.env.local` کپی کنید و مقدار `VITE_API_BASE_URL` را روی مسیر API قرار دهید؛ نمونه: `http://localhost/rozhin-new/backend/public`.
 6. Vite را اجرا کنید: `npm run dev`.
 
 راهنمای کامل WAMP، CORS، ساخت مدیر و APIها در [backend/README.md](backend/README.md) است. پس از تغییر فایل‌های env، Vite را مجدداً اجرا کنید.
