@@ -38,13 +38,14 @@
 
 ```env
 ROZHIN_DB_HOST=127.0.0.1
+ROZHIN_DB_PORT=3306
 ROZHIN_DB_NAME=rozhin_store
 ROZHIN_DB_USER=root
 ROZHIN_DB_PASSWORD=
 ROZHIN_ALLOWED_ORIGIN=http://localhost:5173
 ```
 
-نام `ROZHIN_DB_NAME` باید دقیقاً با نام دیتابیس انتخاب‌شده در phpMyAdmin یکسان باشد. رمز را مطابق تنظیم MySQL خودتان وارد کنید. فایل `backend/.env` در Git نادیده گرفته می‌شود؛ اطلاعات واقعی را commit نکنید.
+نام `ROZHIN_DB_NAME` باید دقیقاً با نام دیتابیس انتخاب‌شده در phpMyAdmin یکسان باشد. `ROZHIN_DB_PORT` پورت سرویس دیتابیس است؛ در نصب فعلی WAMP شما MariaDB روی پورت `3307` اجرا می‌شود، پس همین مقدار را در `backend/.env` روی `3307` بگذارید. برای MySQL پیش‌فرض WAMP معمولاً `3306` است. رمز را مطابق تنظیم دیتابیس خودتان وارد کنید. فایل `backend/.env` در Git نادیده گرفته می‌شود؛ اطلاعات واقعی را commit نکنید.
 
 ## اتصال React به API
 
