@@ -1,0 +1,34 @@
+.admin-layout{min-height:100vh;display:grid;grid-template-columns:252px minmax(0,1fr);background:var(--color-surface-muted);color:var(--color-text)}
+.admin-sidebar{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;gap:26px;min-height:100vh;padding:26px 18px;background:#fff;border-left:1px solid var(--color-border)}
+.admin-sidebar__brand{display:flex;flex-direction:column;gap:3px;padding:4px 10px;color:var(--color-text);text-decoration:none}
+.admin-sidebar__brand-name{font:700 24px/1.2 Arial,sans-serif;letter-spacing:2px}
+.admin-sidebar__brand-caption{font-size:12px;color:var(--color-text-muted)}
+.admin-sidebar__account{display:flex;align-items:center;gap:11px;padding:14px 10px;border-block:1px solid var(--color-border)}
+.admin-sidebar__avatar{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:10px;background:var(--color-surface-muted);color:var(--color-primary-dark);font-weight:800}
+.admin-sidebar__account strong,.admin-sidebar__account small{display:block}
+.admin-sidebar__account strong{font-size:13px}
+.admin-sidebar__account small{margin-top:4px;color:var(--color-text-muted);font-size:11px}
+.admin-sidebar__nav{display:grid;gap:5px}
+.admin-sidebar__section{padding:0 11px 8px;color:var(--color-text-muted);font-size:11px;font-weight:700}
+.admin-sidebar__nav a{display:flex;align-items:center;min-height:44px;padding:10px 12px;border-radius:7px;color:var(--color-text);font-size:13px;text-decoration:none;transition:background .15s ease,color .15s ease}
+.admin-sidebar__nav a:hover{background:var(--color-surface-muted)}
+.admin-sidebar__nav a.is-current{background:var(--color-surface-muted);color:var(--color-primary-dark);font-weight:700;border-right:3px solid var(--color-primary)}
+.admin-sidebar__nav a:focus-visible,.admin-sidebar__store:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
+.admin-sidebar__store{display:flex;align-items:center;min-height:44px;margin-top:auto;padding:10px 12px;color:var(--color-primary-dark);font-size:13px;font-weight:700;text-decoration:none}
+.admin-layout__content{min-width:0}
+.admin-main{min-width:0;max-width:1600px;margin:0 auto;padding:30px clamp(18px,3vw,44px)}
+.admin-topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:22px;border-bottom:1px solid var(--color-border)}
+.admin-topbar h1{margin:0;font-size:26px;line-height:1.4}
+.admin-topbar__user{display:flex;align-items:center;gap:12px}
+.admin-welcome{margin-top:24px;padding:26px 28px;background:#fff;border:1px solid var(--color-border);border-radius:10px}
+.admin-welcome h2{margin:0 0 8px;font-size:21px}
+.admin-welcome>p:last-child{max-width:850px;margin:0;color:var(--color-text-muted);line-height:1.9}
+.admin-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.admin-overview-grid article{display:grid;gap:8px;min-height:118px;padding:19px 20px;background:#fff;border:1px solid var(--color-border);border-radius:9px}
+.admin-overview-grid article span,.admin-overview-grid article small{color:var(--color-text-muted);font-size:12px}
+.admin-overview-grid article strong{font-size:23px;color:var(--color-text);font-variant-numeric:tabular-nums}
+.admin-loading{min-height:70vh;display:grid;place-items:center;padding:24px;color:var(--color-text-muted)}
+.admin-form__error{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0;padding:13px 15px;border:1px solid #e8caca;border-radius:8px;background:#fff6f6;color:var(--color-danger);line-height:1.8}
+@media(max-width:980px){.admin-layout{grid-template-columns:210px minmax(0,1fr)}.admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.admin-layout{grid-template-columns:1fr}.admin-sidebar{position:static;min-height:auto;gap:14px;padding:14px 16px;border-left:0;border-bottom:1px solid var(--color-border)}.admin-sidebar__account{display:none}.admin-sidebar__nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.admin-sidebar__section{grid-column:1/-1}.admin-sidebar__store{margin-top:0;padding:4px 10px}.admin-main{padding:22px 14px}}
+@media(max-width:480px){.admin-overview-grid{grid-template-columns:1fr}.admin-topbar{align-items:flex-start;flex-direction:column}.admin-topbar__user{width:100%;justify-content:space-between}.admin-sidebar__nav a{font-size:12px;padding:9px}.admin-form__error{align-items:flex-start;flex-direction:column}}
